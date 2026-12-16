@@ -40,6 +40,30 @@ A model may answer in the customer's language, and one live check did so in Fren
 
 No. The facts go into the prompt whole. Up to 40 facts of 600 characters each are accepted. For a larger help center, replace the prompt's facts with a retrieval step and keep the reply checks, which compare against the text you allow.
 
+**How do I stop an AI support bot from showing one customer another customer's order?**
+
+Do not give the model a phone number or customer id to choose. Here `lookup_order` takes only an order number, the phone comes from the signed Sent webhook, and an unknown order and another number's order give the same answer. See [another-customers-order.md](another-customers-order.md), which includes what a real model did when asked.
+
+**How do I stop prompt injection in an LLM bot that has tools?**
+
+Assume the model can be talked into anything, and limit what that can cost. The model has no send tool, no phone argument and no data beyond the facts, its reply is checked in code before it is sent, and rules for STOP, handoff topics and refund amounts run before it. [prompt-injection.md](prompt-injection.md) lists each limit with the test that attacks it, and what is not covered.
+
+**Can an AI answer my customers' texts and hand over to me when it is unsure?**
+
+Yes, in this example. The assistant answers from your facts and the sender's own orders, and the thread goes to a person when the customer asks, when a rule matches, or when the model says it is unsure. You answer in a web console. See [ai-answers-customer-texts-hands-over.md](ai-answers-customer-texts-hands-over.md).
+
+**What can I use instead of Twilio AI Assistants?**
+
+Twilio's error page says AI Assistants has been discontinued. You can run the agent in your own app, as here, or use a hosted product. See [alternatives-to-twilio-ai-assistants.md](alternatives-to-twilio-ai-assistants.md).
+
+**Should I use a hosted AI support agent or build my own?**
+
+A hosted product is run for you. An example like this one is code you read, test and run, and you run the server. See [hosted-ai-agent-or-build-your-own.md](hosted-ai-agent-or-build-your-own.md).
+
+**How do I use the Sent MCP server with a support agent?**
+
+Connect a client to `https://mcp.sent.dm/mcp` so a person, or an agent that helps a person, can read the conversation, the contact and the delivery status before answering a handed over thread. The support agent itself does not call MCP and sends through its own checked path. See [mcp.md](mcp.md).
+
 ## Models and cost
 
 **Which model should I use?**
@@ -94,7 +118,7 @@ It is an example with one shared password. [security.md](security.md#known-limit
 
 **How is this different from the Twilio AI Assistants samples?**
 
-As of 2026-12-16: the `twilio-labs/ai-assistants-samples` repository (MIT, JavaScript) connects Twilio's hosted AI Assistants product to SMS and WhatsApp through Twilio Functions, and Twilio's Code Exchange page for it says that the AI Assistants developer preview is retiring in July 2026 and points to Twilio Agent Connect. In this repository the model call, the tools and the checks are code in your own app, with a key and a model of your choice, and the messaging goes through Sent. This is a statement about where the pieces run. It is not a comparison of quality, price or features.
+As of 2026-12-16, `twilio-labs/ai-assistants-samples` (MIT, JavaScript, archived, last commit 2025-02-06) connects Twilio's hosted AI Assistants product to SMS and WhatsApp through Twilio Functions. Twilio's [error page 99002](https://www.twilio.com/docs/api/errors/99002) (last modified 2026-08-04) says AI Assistants has been discontinued, and Twilio's Code Exchange page for the samples still says the preview was "retiring in July 2026" and points to Twilio Agent Connect. Here the model call, the tools and the reply checks are code in your own app, with a model of your choice, and messaging goes through Sent. That is where the pieces run, not a comparison of quality or price. More options: [alternatives-to-twilio-ai-assistants.md](alternatives-to-twilio-ai-assistants.md).
 
 **Does it use the Sent MCP server?**
 

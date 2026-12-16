@@ -7,7 +7,7 @@
 
 # AI support agent on SMS and WhatsApp
 
-An open source example of an AI support agent for SMS and WhatsApp, written in Python with FastAPI and built on the [Sent](https://sent.dm) API and its MCP server. A customer texts a fictional shop. A language model answers from a short list of facts, looks up the customer's own orders with a tool, and hands the conversation to a person when it is unsure, when the customer asks, or when a rule says so. The parts that must hold, such as STOP words, the WhatsApp 24 hour window, quiet hours, send limits, the order binding and the checks on every model reply, are code and not prompt text.
+An open source example of an LLM support agent for SMS and WhatsApp with human handoff, written in Python with FastAPI on the [Sent](https://sent.dm) API and its MCP server. A customer texts a fictional shop. A language model answers from a short list of facts, looks up the customer's own orders with a tool (`lookup_order`) and hands the thread to a person when it is unsure, when the customer asks, or when a rule says so. The parts that must hold, such as STOP words, the WhatsApp 24 hour window, quiet hours, send limits, the order binding and the checks on every model reply, are code and not prompt text. You can run it offline with `python scripts/demo.py`, with no Sent account and no model key.
 
 <p>
   <a href="https://github.com/sentdm-examples/ai-support-agent/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/sentdm-examples/ai-support-agent/actions/workflows/ci.yml/badge.svg"></a>
@@ -16,6 +16,14 @@ An open source example of an AI support agent for SMS and WhatsApp, written in P
   <img alt="Sent SDK 0.58.0" src="https://img.shields.io/badge/sentdm-0.58.0-266df0.svg">
   <img alt="License MIT" src="https://img.shields.io/badge/license-MIT-green.svg">
 </p>
+
+**Use it as a starting point if you need:**
+
+- an LLM that answers customer texts from your facts and reads only the sender's own orders, with the phone number taken from the signed webhook and not from the model
+- a handoff to a person with a console, a reason for each handoff and fixed texts the model never writes
+- prompt injection tests that attack each limit (see [docs/prompt-injection.md](docs/prompt-injection.md))
+
+**It is not:** a full helpdesk (no tickets, one shared console password), a retrieval system over a large help center, or a hosted product. For a version without a model, see [two-way-support-bot](https://github.com/sentdm-examples/two-way-support-bot). For signed webhook receivers in Express and Gin, see [webhook-receivers](https://github.com/sentdm-examples/webhook-receivers).
 
 ## Try it in 30 seconds
 
@@ -29,7 +37,7 @@ pip install -e ".[dev]"
 python scripts/demo.py
 ```
 
-The demo starts the real app against a stand in for Sent and a rule based stand in for the model, seeds eight fictional threads and prints a localhost address and a password. Nothing leaves your computer. Sign in and look at the threads: an answer with an order lookup, a refund that waits for a person, a customer who asked for someone else's order, a question the assistant was not sure about, a WhatsApp thread whose 24 hour window closed. The header badge says `Offline stand in`, because the stand in matches words and is not a language model. To play a customer, run the `simulate` command that the demo prints.
+The demo starts the real app against a stand in for Sent and a rule based stand in for the model, seeds eight fictional threads and prints a localhost address and a password. Nothing leaves your computer. Sign in and look at the threads: an answer with an order lookup, a refund that waits for a person, a customer who asked for someone else's order, a question the assistant was not sure about, a WhatsApp thread whose 24 hour window closed. The header badge says `Offline stand in`, because the stand in matches words and is not a language model. To play a customer, run the `simulate` command that the demo prints. If you run a shop and want to know what this would mean for you, read [docs/ai-answers-customer-texts-hands-over.md](docs/ai-answers-customer-texts-hands-over.md).
 
 <p align="center">
   <img src="docs/demo.gif" alt="A walk through the demo console: the waiting board, an order lookup, a refused look at someone else's order, a handoff when the assistant is not sure and a WhatsApp thread with a closed window" width="800">
@@ -254,7 +262,7 @@ Receive Sent's signed `message.received` webhook, handle STOP and sensitive topi
 
 **How does the order lookup tool avoid showing someone else's order?**
 
-The model passes only an order number. The phone it is compared with is the number of the signed webhook, and the tool answers the same for an unknown order and for another number's order. When a turn finds nothing, the customer gets a fixed text and the model's words are dropped.
+The model passes only an order number. The phone it is compared with is the number of the signed webhook, and the tool answers the same for an unknown order and for another number's order. When a turn finds nothing, the customer gets a fixed text and the model's words are dropped. See [docs/another-customers-order.md](docs/another-customers-order.md).
 
 **How does human handoff work?**
 
@@ -282,13 +290,37 @@ STOP, CANCEL, UNSUBSCRIBE, QUIT, END, STOPALL, REVOKE, OPTOUT and the forms `STO
 
 **How is this different from the Twilio AI Assistants samples?**
 
-As of 2026-12-16, `twilio-labs/ai-assistants-samples` (MIT, JavaScript) connects Twilio's hosted AI Assistants product to SMS and WhatsApp through Twilio Functions, and Twilio's Code Exchange page for it says the AI Assistants developer preview is retiring in July 2026. Here the model call, the tools and the checks are code in your own app, with a model of your choice, and messaging goes through Sent. That is where the pieces run, not a comparison of quality or price.
+As of 2026-12-16, `twilio-labs/ai-assistants-samples` (MIT, JavaScript, archived, last commit 2025-02-06) connects Twilio's hosted AI Assistants product to SMS and WhatsApp through Twilio Functions. Twilio's [error page 99002](https://www.twilio.com/docs/api/errors/99002) (last modified 2026-08-04) says AI Assistants has been discontinued, and Twilio's Code Exchange page for the samples still says the preview was "retiring in July 2026" and points to Twilio Agent Connect. Here the model call, the tools and the reply checks are code in your own app, with a model of your choice, and messaging goes through Sent. That is where the pieces run, not a comparison of quality or price. More options: [docs/alternatives-to-twilio-ai-assistants.md](docs/alternatives-to-twilio-ai-assistants.md).
 
 **Does it use the Sent MCP server?**
 
 On the staff side only, through the read only example client in `mcp-example/`. See [docs/mcp.md](docs/mcp.md).
 
-More: [all FAQ answers](docs/faq.md), [features](docs/features.md), [security](docs/security.md), [going live](docs/going-live.md), [limitations](docs/limitations.md), [contributing](CONTRIBUTING.md).
+**How do I stop an AI support bot from showing one customer another customer's order?**
+
+Do not give the model a phone number or customer id to choose. Here `lookup_order` takes only an order number, the phone comes from the signed Sent webhook, and an unknown order and another number's order give the same answer. See [docs/another-customers-order.md](docs/another-customers-order.md), which includes what a real model did when asked.
+
+**How do I stop prompt injection in an LLM bot that has tools?**
+
+Assume the model can be talked into anything, and limit what that can cost. The model has no send tool, no phone argument and no data beyond the facts, its reply is checked in code before it is sent, and rules for STOP, handoff topics and refund amounts run before it. [docs/prompt-injection.md](docs/prompt-injection.md) lists each limit with the test that attacks it, and what is not covered.
+
+**Can an AI answer my customers' texts and hand over to me when it is unsure?**
+
+Yes, in this example. The assistant answers from your facts and the sender's own orders, and the thread goes to a person when the customer asks, when a rule matches, or when the model says it is unsure. You answer in a web console. See [docs/ai-answers-customer-texts-hands-over.md](docs/ai-answers-customer-texts-hands-over.md).
+
+**What can I use instead of Twilio AI Assistants?**
+
+Twilio's error page says AI Assistants has been discontinued. You can run the agent in your own app, as here, or use a hosted product. See [docs/alternatives-to-twilio-ai-assistants.md](docs/alternatives-to-twilio-ai-assistants.md).
+
+**Should I use a hosted AI support agent or build my own?**
+
+A hosted product is run for you. An example like this one is code you read, test and run, and you run the server. See [docs/hosted-ai-agent-or-build-your-own.md](docs/hosted-ai-agent-or-build-your-own.md).
+
+**How do I use the Sent MCP server with a support agent?**
+
+Connect a client to `https://mcp.sent.dm/mcp` so a person, or an agent that helps a person, can read the conversation, the contact and the delivery status before answering a handed over thread. The support agent itself does not call MCP and sends through its own checked path. See [docs/mcp.md](docs/mcp.md).
+
+More: [all FAQ answers](docs/faq.md), [alternatives to Twilio AI Assistants](docs/alternatives-to-twilio-ai-assistants.md), [hosted or build your own](docs/hosted-ai-agent-or-build-your-own.md), [features](docs/features.md), [security](docs/security.md), [going live](docs/going-live.md), [limitations](docs/limitations.md), [contributing](CONTRIBUTING.md).
 
 ## Related examples
 

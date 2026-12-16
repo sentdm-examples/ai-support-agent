@@ -11,6 +11,9 @@ ai-support-agent/
 │   └── dependabot.yml               Weekly updates for pip, npm, GitHub Actions and Docker
 ├── docs/
 │   ├── screenshots/                 Console images made from the demo
+│   ├── ai-answers-customer-texts-hands-over.md  For a shop owner: what customers and staff see
+│   ├── alternatives-to-twilio-ai-assistants.md  Options, with the dated Twilio facts
+│   ├── another-customers-order.md   Why the model cannot read another customer's order, with live results
 │   ├── architecture.md              One text from webhook to reply
 │   ├── banner.svg                   Header image of the README, light
 │   ├── banner-dark.svg              The same, for dark mode
@@ -19,6 +22,7 @@ ai-support-agent/
 │   ├── features.md                  States, handoff reasons, the turn, tools, checks, limits, every setting
 │   ├── flow.svg                     Sequence of one conversation
 │   ├── going-live.md                Setup order, deploy steps, troubleshooting, what has been verified
+│   ├── hosted-ai-agent-or-build-your-own.md  What each choice gives you and costs you
 │   ├── human-handoff.md             When and how a thread moves to a person
 │   ├── limitations.md               What the agent does not do and what was not tested
 │   ├── llm-choice.md                Choosing a model, settings, the live run

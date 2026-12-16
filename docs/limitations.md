@@ -30,7 +30,7 @@ This is an example. These are the gaps a reader should know before running it fo
 - Messages are never deleted. `RETENTION_DAYS` removes only the timeline events of closed threads.
 - Texts are stored in clear. The model provider receives the customer's text and the order result.
 - There is no lockfile for Python packages, except that the Sent SDK is pinned.
-- The Twilio facts in the README are from public pages read on 2026-12-16 and may change.
+- The Twilio, Intercom and Telnyx facts in the README and in [alternatives-to-twilio-ai-assistants.md](alternatives-to-twilio-ai-assistants.md) and [hosted-ai-agent-or-build-your-own.md](hosted-ai-agent-or-build-your-own.md) are from public pages read on 2026-12-16 and may change. Twilio's own pages disagree with each other about whether AI Assistants is discontinued or retiring.
 
 ## What was not tested
 
