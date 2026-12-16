@@ -148,8 +148,10 @@ def banner(demo: Demo) -> None:
         print()
     print("Play a customer from another terminal. The app answers through the mock:")
     print()
+    # The secret itself is not printed: the command computes it from this file, from the repository root.
     print(
-        f"  HOST=127.0.0.1 WEBHOOK_SECRET={DEMO_WEBHOOK_SECRET} "
+        "  HOST=127.0.0.1 "
+        "WEBHOOK_SECRET=$(python -c 'from scripts.demo import DEMO_WEBHOOK_SECRET as s; print(s)') "
         'python -m support_agent.cli simulate --from +14155550142 --text "what are your opening hours" '
         f"--url {demo.url}"
     )
