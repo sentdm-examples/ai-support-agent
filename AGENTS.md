@@ -38,5 +38,6 @@ A change to the `Dockerfile` needs a real build and a run of `/healthz`, because
 - Typed Python that passes `mypy --strict`. No comments unless they are needed.
 - Plain wording in docs and UI text. The prose check rejects dashes, stock marketing words and bold label bullets. Pages in `docs/` may have question headings.
 - When you add or remove tests, update the count in the README. When you add a setting, add it to `support_agent/config.py`, `.env.example` and the table in `docs/features.md`.
+- No contiguous `whsec_` literals in tracked files: secret scanners flag them even when they are test values. Build them at run time (`tests.helpers.fake_whsec`, and a `base64` expression in `scripts/demo.py`). `tests/test_no_secret_literals.py` fails if one appears.
 - Never commit `.env`, real order files or real phone numbers. The demo numbers are fictional 555 numbers.
 - Do not claim a model, a deploy or a message was tested unless it was. Say what ran in `docs/going-live.md` with the date.
