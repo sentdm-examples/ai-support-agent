@@ -1,0 +1,3 @@
+name: ai-support-agent CodeQL
+paths-ignore:
+  - tests

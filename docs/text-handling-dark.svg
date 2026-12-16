@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1130" height="340" viewBox="0 0 1130 340" role="img" aria-labelledby="t d">
+<title id="t">How one customer text is handled</title>
+<desc id="d">Six steps: the webhook is verified, code rules run, the model budget is checked, the model runs with two tools, the reply is checked and the send rules apply. Code rules, the model and the checks can hand the thread to a person.</desc>
+<defs><marker id="ar" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#6f9bff"/></marker><marker id="am" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#f5a65b"/></marker>
+<style>text{font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;fill:#f5f3f1}.mono{font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace}</style></defs>
+<rect width="1130" height="340" rx="16" fill="#0f0d0c"/><rect x="0.5" y="0.5" width="1129" height="339" rx="16" fill="none" stroke="#2e2a27"/>
+<rect x="20" y="36" width="160" height="132" rx="16" fill="#1a1715" stroke="#34302c" stroke-width="1"/>
+<circle cx="42" cy="62" r="11" fill="#26211e"/><text x="42" y="66" text-anchor="middle" style="font-size:12px;font-weight:700;fill:#ffffff">1</text>
+<text x="62" y="67" style="font-size:15px;font-weight:600">Webhook</text>
+<text x="36" y="98" class="mono" style="font-size:11px;fill:#cfcac5">signature, 5 min</text>
+<text x="36" y="118" class="mono" style="font-size:11px;fill:#cfcac5">window, event id</text>
+<text x="36" y="138" class="mono" style="font-size:11px;fill:#cfcac5">claimed once</text>
+<path d="M184 102 H201" stroke="#6f9bff" stroke-width="2" stroke-linecap="round" fill="none" marker-end="url(#ar)"/>
+<rect x="206" y="36" width="160" height="132" rx="16" fill="#1a1715" stroke="#34302c" stroke-width="1"/>
+<circle cx="228" cy="62" r="11" fill="#26211e"/><text x="228" y="66" text-anchor="middle" style="font-size:12px;font-weight:700;fill:#ffffff">2</text>
+<text x="248" y="67" style="font-size:15px;font-weight:600">Code rules</text>
+<text x="222" y="98" class="mono" style="font-size:11px;fill:#cfcac5">STOP, HELP, opt out</text>
+<text x="222" y="118" class="mono" style="font-size:11px;fill:#cfcac5">person, topics</text>
+<text x="222" y="138" class="mono" style="font-size:11px;fill:#cfcac5">cancel, refund cap</text>
+<path d="M370 102 H387" stroke="#6f9bff" stroke-width="2" stroke-linecap="round" fill="none" marker-end="url(#ar)"/>
+<rect x="392" y="36" width="160" height="132" rx="16" fill="#1a1715" stroke="#34302c" stroke-width="1"/>
+<circle cx="414" cy="62" r="11" fill="#26211e"/><text x="414" y="66" text-anchor="middle" style="font-size:12px;font-weight:700;fill:#ffffff">3</text>
+<text x="434" y="67" style="font-size:15px;font-weight:600">Budget</text>
+<text x="408" y="98" class="mono" style="font-size:11px;fill:#cfcac5">model calls per</text>
+<text x="408" y="118" class="mono" style="font-size:11px;fill:#cfcac5">contact and line,</text>
+<text x="408" y="138" class="mono" style="font-size:11px;fill:#cfcac5">size and time</text>
+<path d="M556 102 H573" stroke="#6f9bff" stroke-width="2" stroke-linecap="round" fill="none" marker-end="url(#ar)"/>
+<rect x="578" y="36" width="160" height="132" rx="16" fill="#1a1715" stroke="#6f9bff" stroke-width="2"/>
+<circle cx="600" cy="62" r="11" fill="#26211e"/><text x="600" y="66" text-anchor="middle" style="font-size:12px;font-weight:700;fill:#ffffff">4</text>
+<text x="620" y="67" style="font-size:15px;font-weight:600">Model + tools</text>
+<text x="594" y="98" class="mono" style="font-size:11px;fill:#cfcac5">facts in the prompt</text>
+<text x="594" y="118" class="mono" style="font-size:11px;fill:#cfcac5">lookup_order</text>
+<text x="594" y="138" class="mono" style="font-size:11px;fill:#cfcac5">hand_off</text>
+<path d="M742 102 H759" stroke="#6f9bff" stroke-width="2" stroke-linecap="round" fill="none" marker-end="url(#ar)"/>
+<rect x="764" y="36" width="160" height="132" rx="16" fill="#1a1715" stroke="#34302c" stroke-width="1"/>
+<circle cx="786" cy="62" r="11" fill="#26211e"/><text x="786" y="66" text-anchor="middle" style="font-size:12px;font-weight:700;fill:#ffffff">5</text>
+<text x="806" y="67" style="font-size:15px;font-weight:600">Reply checks</text>
+<text x="780" y="98" class="mono" style="font-size:11px;fill:#cfcac5">prompt copy, links,</text>
+<text x="780" y="118" class="mono" style="font-size:11px;fill:#cfcac5">numbers, order ids,</text>
+<text x="780" y="138" class="mono" style="font-size:11px;fill:#cfcac5">promises, length</text>
+<path d="M928 102 H945" stroke="#6f9bff" stroke-width="2" stroke-linecap="round" fill="none" marker-end="url(#ar)"/>
+<rect x="950" y="36" width="160" height="132" rx="16" fill="#1a1715" stroke="#4ade80" stroke-width="2"/>
+<circle cx="972" cy="62" r="11" fill="#26211e"/><text x="972" y="66" text-anchor="middle" style="font-size:12px;font-weight:700;fill:#ffffff">6</text>
+<text x="992" y="67" style="font-size:15px;font-weight:600">Send</text>
+<text x="966" y="98" class="mono" style="font-size:11px;fill:#cfcac5">opt out, WhatsApp</text>
+<text x="966" y="118" class="mono" style="font-size:11px;fill:#cfcac5">window, quiet hours</text>
+<text x="966" y="138" class="mono" style="font-size:11px;fill:#cfcac5">caps, idempotency</text>
+<path d="M286.0 172 V208" stroke="#f5a65b" stroke-width="2" stroke-dasharray="4 5" stroke-linecap="round" fill="none" marker-end="url(#am)"/>
+<path d="M658.0 172 V208" stroke="#f5a65b" stroke-width="2" stroke-dasharray="4 5" stroke-linecap="round" fill="none" marker-end="url(#am)"/>
+<path d="M844.0 172 V208" stroke="#f5a65b" stroke-width="2" stroke-dasharray="4 5" stroke-linecap="round" fill="none" marker-end="url(#am)"/>
+<rect x="206" y="212" width="718" height="62" rx="14" fill="#33241a" stroke="#f5a65b"/>
+<text x="226" y="234" style="font-size:14px;font-weight:600;fill:#f5a65b">Person takes over</text>
+<text x="226" y="252" class="mono" style="font-size:11px;fill:#cfcac5">customer asked, sensitive topic, refund over limit, model unsure or down, reply blocked.</text>
+<text x="226" y="267" class="mono" style="font-size:11px;fill:#cfcac5">The customer gets a fixed notice, and the assistant stops answering that thread.</text>
+</svg>
