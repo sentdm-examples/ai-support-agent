@@ -22,6 +22,7 @@ ai-support-agent/
 │   ├── flow.svg                     Sequence of one conversation
 │   ├── going-live.md                Setup order, deploy steps, troubleshooting, what has been verified
 │   ├── try-it-live.md               Guide to testing on your own phone, with nine test texts
+│   ├── manual-test-plan.md          What to test by hand before you trust the repo, and what it costs
 │   ├── hosted-ai-agent-or-build-your-own.md  What each choice gives you and costs you
 │   ├── human-handoff.md             When and how a thread moves to a person
 │   ├── limitations.md               What the agent does not do and what was not tested

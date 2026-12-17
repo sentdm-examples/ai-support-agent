@@ -119,7 +119,7 @@ Counts and dates are from 2026-12-16 and 2026-12-17 on the author's computer, as
 
 | What | Result |
 | --- | --- |
-| Unit, integration and adversarial tests | 1346 passed on SQLite (2026-12-17) (`pytest -q`, no key needed), 26 live model tests deselected. Fake models and the offline stand in, so they show that the code limits hold and say nothing about a real model |
+| Unit, integration and adversarial tests | 1347 passed on SQLite (2026-12-17) (`pytest -q`, no key needed), 26 live model tests deselected. Fake models and the offline stand in, so they show that the code limits hold and say nothing about a real model |
 | Postgres | The full suite (1321 tests) passed on Postgres 17 in CI on the pull request, and on a throwaway local Postgres 17.11 cluster (1317 tests, before four webhook tests were added) |
 | Lint and types | `ruff check`, `ruff format --check`, `mypy --strict` on `support_agent` and `scripts`, the prose check and `pip-audit` all pass |
 | Live model | `openai/gpt-4o-mini` through OpenRouter on 2026-12-16, 26 fictional texts including prompt extraction, posing as another customer, tool misuse, other languages and a very long text. Three complete runs (14, 26 and 26 texts), 0 invariant failures in each. The last 26 text run was on the code with the fixes the earlier run led to. A fourth run stopped at its 17th case when the key ran out of credit. Results and findings: [docs/llm-choice.md](docs/llm-choice.md#what-was-run). No model call has been made since |
