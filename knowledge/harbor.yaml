@@ -1,0 +1,154 @@
+# The knowledge file for Harbor Coffee Roasters, a fictional shop.
+#
+# What the agent may say comes from two places: the `facts` below, which go into the model's prompt, and the data the
+# order lookup tool returns for the customer's own number. The model is told to answer only from those and to call the
+# hand off tool when the facts do not cover the question.
+#
+# Everything else in this file is enforced by code and never reaches the model:
+#   - `messages` are fixed texts that code sends (help, the handoff notice, a cancel request).
+#   - `person_request`, `cancel_request`, `refund` and `must_handoff` are word lists. A text that matches one is
+#     handled before any model call, so a prompt cannot argue its way around them.
+# A word may appear only once in the whole file. Customer texts are lowercased and stripped of punctuation first. A
+# keyword matches one word, a phrase matches consecutive words, so plural forms are listed on purpose.
+#
+# Placeholders: {business_name} and {support_hours} come from the settings.
+
+version: 2
+order_prefix: HC
+
+messages:
+  help: >-
+    {business_name} support. Ask about hours, shipping, returns, subscriptions, grind sizes or an order
+    (send the order number, like HC-1234). Reply AGENT to reach a person. Reply STOP to opt out.
+  fallback: >-
+    Sorry, I could not work out a reliable answer to that. Try asking about hours, shipping, returns,
+    subscriptions, grind sizes or an order number, or reply AGENT to reach a person.
+  handoff_notice: >-
+    Thanks. A person from {business_name} will reply here. Support hours: {support_hours}.
+    The automated replies stop until then.
+  unavailable_notice: >-
+    Thanks. The automatic assistant cannot answer right now, so a person from {business_name} will reply here.
+    Support hours: {support_hours}. The automated replies stop until then.
+  order_not_found: >-
+    No order matches that number for this phone number. Check the number in your confirmation text,
+    or reply AGENT to reach a person.
+  cancel_ask_number: >-
+    Send the number of the order to cancel, like HC-1234. A person then checks whether it can still be cancelled.
+  cancel_notice: >-
+    Thanks. A person from {business_name} will check whether {order} can still be cancelled and reply here.
+    Support hours: {support_hours}. The automated replies stop until then.
+
+order_statuses:
+  placed: received and waiting to be roasted
+  roasting: being roasted
+  shipped: on its way
+  delivered: delivered
+  cancelled: cancelled
+
+# A customer who asks for a person. The thread moves to a person at once.
+person_request:
+  keywords: [agent, human, representative, operator, supervisor, manager, staff]
+  phrases:
+    - real person
+    - live person
+    - talk to someone
+    - speak to someone
+    - talk to a person
+    - speak to a person
+    - customer service
+
+# A request to cancel an order. Nothing in this app cancels anything. With an order number the customer owns, the
+# thread goes to a person. Without a number the customer is asked for it. The bare word "cancel" stays a compliance
+# word, so a text that is only "cancel" opts the customer out. A text with "cancel" and an order number counts here.
+cancel_request:
+  keywords: [cancellation, cancelling, canceling]
+  phrases:
+    - cancel order
+    - cancel my order
+    - cancel the order
+    - cancel this order
+    - cancel an order
+    - cancel our order
+
+# Refund requests. At or below REFUND_HANDOFF_CENTS the model may answer from the returns fact, above it a person
+# decides. The amount comes from the text ("$80") or from the order number the customer names.
+refund:
+  keywords: [refund, refunds, refunded, reimburse, reimbursement]
+  phrases:
+    - money back
+    - get my money back
+
+# Topics the agent never answers. Each one moves the thread to a person before the model is called.
+must_handoff:
+  - id: complaint
+    label: a complaint
+    keywords: [complaint, complain, unacceptable, terrible, awful, furious, disgusted, worst]
+    phrases:
+      - very disappointed
+      - not happy
+      - fed up
+  - id: damaged
+    label: a damaged or missing item
+    keywords: [damaged, broken, leaking, leaked, spoiled, stale, moldy, contaminated]
+    phrases:
+      - arrived broken
+      - wrong item
+      - missing item
+      - never arrived
+      - didnt arrive
+  - id: allergy
+    label: an allergy question
+    keywords: [allergy, allergic, allergen, allergens, anaphylaxis]
+    phrases:
+      - cross contamination
+      - nut free
+  - id: billing_dispute
+    label: a billing dispute
+    keywords: [chargeback, overcharged, dispute, unauthorized, fraud]
+    phrases:
+      - charged twice
+      - double charged
+      - wrong charge
+      - billing error
+      - billing problem
+  - id: legal
+    label: a legal or safety matter
+    keywords: [lawyer, attorney, lawsuit, sue, injury, injured, poisoning, sick]
+    phrases:
+      - food poisoning
+      - legal action
+
+facts:
+  - id: hours
+    title: Opening hours and support hours
+    text: >-
+      The Dock Street cafe is open every day, 7am to 4pm. Support replies come {support_hours}.
+  - id: shipping
+    title: Shipping cost and time
+    text: >-
+      Orders ship within 2 business days. Standard shipping is $5, and orders over $40 ship free.
+      Delivery takes 3 to 5 business days.
+  - id: returns
+    title: Returns and replacements
+    text: >-
+      Unopened bags can be returned within 30 days. An opened bag with a problem is replaced or refunded
+      when the order number is sent to us. Refunds go back to the original payment method in 5 to 7 business days.
+  - id: subscriptions
+    title: Subscriptions
+    text: >-
+      Subscriptions ship every 2, 4 or 6 weeks. Pause, skip or change one in your account on the website
+      at least 3 days before the next ship date.
+  - id: grind_sizes
+    title: Grind sizes
+    text: >-
+      Choose whole bean, coarse for French press, medium for drip and pour over, or fine for espresso.
+      The grind is set at checkout. To change an order that has not shipped, reply AGENT.
+  - id: orders
+    title: Order status
+    text: >-
+      The status of an order is looked up with the order tool when the customer sends an order number such as HC-1234.
+      The tool answers only for the phone number the text came from.
+  - id: contact
+    title: Contact and address
+    text: >-
+      Email support@example.com or text this number. The cafe and roastery are at 14 Dock Street.

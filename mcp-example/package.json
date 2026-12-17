@@ -1,0 +1,22 @@
+{
+  "name": "ai-support-agent-mcp-example",
+  "version": "1.0.0",
+  "private": true,
+  "description": "A read only client for the Sent MCP server that shows what happened in a conversation, for a person who takes over from the AI support agent",
+  "type": "module",
+  "license": "MIT",
+  "engines": { "node": ">=20" },
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "test": "npm run build && node --test dist/test/triage.test.js",
+    "tools": "npm run build --silent && node dist/src/cli.js tools",
+    "triage": "npm run build --silent && node dist/src/cli.js triage"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.32.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "typescript": "^5.6.0"
+  }
+}

@@ -1,0 +1,37 @@
+# What does this AI support agent not do?
+
+This is an example. These are the gaps a reader should know before running it for real customers.
+
+## About the model
+
+- The facts are short. The assistant answers from a list of about seven facts, an order table and two tools. A shop with a large help center needs retrieval, which is not built here.
+- The checks catch numbers, links, order numbers, promises and prompt copying. They do not judge meaning, so a wrong answer that uses allowed words can be sent.
+- Only one real model was run, `openai/gpt-4o-mini`, on 2026-12-16: three complete runs (14, 26 and 26 texts) and a fourth that stopped early. The same text can give a different outcome on another run. See [llm-choice.md](llm-choice.md#what-was-run).
+- A text that asks about an own order and an order of another number at once ends in a handoff, because the reply may not name an order number that the tool did not confirm.
+- The Anthropic client has not made a real call. Its request and response handling is tested against a mock transport.
+- The model call is made while the webhook request waits. A slow provider holds a worker thread for up to `LLM_TURN_SECONDS` (20) per text. Many slow texts at once can use up the thread pool. There is no queue and no circuit breaker.
+- When the model fails, the thread goes to a person with a fixed notice. A provider outage therefore sends every new customer to the Waiting tab.
+- Replies are plain text. There is no streaming, no images, no voice notes and no media. A text with media and no words is ignored.
+- A customer who writes in a language the facts do not cover can get a reply in that language, translated by the model. Nothing checks the translation.
+- A refund request is checked for an amount only in the text that holds the refund word, not across several texts.
+
+## About the channels
+
+- The 24 hour window, quiet hours, opt outs and the limits are enforced against a stand in for Sent in the tests. No staff reply was sent through a real WhatsApp number from this repository.
+- No real handoff was taken to a handset with this version of the app. The sibling `two-way-support-bot` has dated real runs for the parts that are shared, but this repository does not claim them.
+- Sent's own compliance replies (to START and HELP) are not in the thread.
+- Only SMS, WhatsApp and RCS texts as Sent reports them are handled. MMS is treated as SMS.
+
+## About operations
+
+- Orders come from a file you import. The app does not read a live order system.
+- Staff share one password and pick a display name, so the name is a label and not a proven identity.
+- On Vercel there is no timer. A held text goes out at the next request, or when a cron job calls `/api/cron/flush`.
+- Messages are never deleted. `RETENTION_DAYS` removes only the timeline events of closed threads.
+- Texts are stored in clear. The model provider receives the customer's text and the order result.
+- There is no lockfile for Python packages, except that the Sent SDK is pinned.
+- The Twilio, Intercom and Telnyx facts in the README and in [alternatives-to-twilio-ai-assistants.md](alternatives-to-twilio-ai-assistants.md) and [hosted-ai-agent-or-build-your-own.md](hosted-ai-agent-or-build-your-own.md) are from public pages read on 2026-12-16 and may change. Twilio's own pages disagree with each other about whether AI Assistants is discontinued or retiring.
+
+## What was not tested
+
+No Render or Vercel deploy was made from this repository. No real SMS or WhatsApp message was sent through it and no template was submitted. On 2026-12-17 a webhook was registered on a real Sent account, tested and deleted, and signed texts were posted through ngrok with `SENT_SANDBOX=true`, which delivers nothing. The Docker image was built and run on the author's computer with the offline model and no Sent key, so its replies were stored and not delivered. [going-live.md](going-live.md#what-has-been-verified) lists what ran, with dates.
