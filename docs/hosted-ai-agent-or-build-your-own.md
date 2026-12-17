@@ -1,6 +1,6 @@
 # Should I use a hosted AI support agent or build my own on SMS and WhatsApp?
 
-Use a hosted product if you want someone else to run it and you accept its rules. Build your own, as in this example, if you want the checks, the handoff rules and the data flow to be code you can read, and you can run a small server. This page says what each choice gives you, using only what I could read on 2026-12-16.
+Use a hosted product if you want someone else to run it and you accept its rules. Build your own, as in this example, if you want the checks, the handoff rules and the data flow to be code you can read, and you can run a small server. This page says what each choice gives you, using only what I could read on 2026-12-16, checked again on 2026-12-17.
 
 ## What a hosted agent covers
 

@@ -6,7 +6,7 @@ Run the steps in this order. Each one needs the one before it.
 
 1. **A Sent account and an API key.** Finish account setup in the Sent dashboard, then create a key under API keys.
 2. **A number that receives texts.** Add an SMS long code or toll free number, or connect WhatsApp, under Channels. An alphanumeric sender ID cannot receive. `python -m support_agent.cli number list` shows what the account has.
-3. **A model key.** Copy `.env.example` to `.env` if you have not, create a key with the provider you chose, set `LLM_PROVIDER` and `LLM_API_KEY` in `.env`, and `LLM_BASE_URL` and `LLM_MODEL` for an OpenAI compatible server. Run `python scripts/live_model_check.py` once. It makes about 20 model calls on fictional texts, prints what the model said and sends nothing to a phone. Without a key every customer text is handed to a person. See [llm-choice](llm-choice.md).
+3. **A model key.** Copy `.env.example` to `.env` if you have not, create a key with the provider you chose, set `LLM_PROVIDER` and `LLM_API_KEY` in `.env`, and `LLM_BASE_URL` and `LLM_MODEL` for an OpenAI compatible server. Run `python scripts/live_model_check.py` once. It runs 26 fictional texts, each with one to three model calls, prints what the model said and sends nothing to a phone. Without a key every customer text is handed to a person. See [llm-choice](llm-choice.md).
 4. **Settings.** Run `cp .env.example .env` and set `SENT_DM_API_KEY`. Set `ADMIN_PASSWORD` and `SESSION_SECRET` too if the app will bind anything but a loopback address. `ALLOWED_COUNTRY_CODES` is `+1` by default, so if customers write from other countries set it, for example `+1,+44`. The assistant does not reply to a number outside the list.
 5. **The template.** Run `python -m support_agent.cli templates`. It reads every file in `templates/`, creates `support_follow_up` if the account has none by that name, submits it for review and prints its status. `--check` only validates it in Sent's sandbox mode and creates nothing. Texts that use a template that is still `PENDING` are blocked, so wait for `APPROVED`.
 6. **Orders.** Copy `orders.example.json`, fill in your orders and run `python -m support_agent.cli orders import orders.json`. Required columns are `number`, `phone`, `status` and `items`. `eta`, `customer_name` and `total` are optional. The import is all or nothing, a re-import updates existing order numbers, and a customer sees an order only when texting from its `phone`. `orders list` shows what is loaded. Keep real order files out of git: `orders.json` and `orders.csv` are in `.gitignore`. Run the import against the same database the app uses, so set `DATABASE_URL` or `DATABASE_PATH` the same way. Details are in [features](features.md#orders).
@@ -14,7 +14,7 @@ Run the steps in this order. Each one needs the one before it.
    If the account has several sender profiles that share a WhatsApp number, or the profiles own the number, add `--inheritable` to the command. Without it Sent does not deliver the replies that it routes to a profile.
 8. **Doctor.** Run `python -m support_agent.cli doctor`. It checks the key, the account, the template, the webhook and its secret, the number, the database and the settings, and sends nothing. Each failure comes with a fix.
 9. **Run.** `python -m support_agent` serves on port 8080. Sign in, open Readiness and check that every item is OK or a warning you accept.
-10. **A real text.** Text the number from a phone you own. The thread appears under Threads. Ask something the facts cover, then ask for a person, take the thread and reply. [try-it-live](try-it-live.md) is a guide for this step with nine test texts, the expected result of each and a script that checks them.
+10. **A real text.** Text the number from a phone you own. The thread appears under Threads. Ask something the facts cover, then ask for a person, take the thread and reply. [try-it-live](try-it-live.md) is a guide for this step with nine test texts, the expected result of each and a script that checks them. [manual-test-plan](manual-test-plan.md) lists everything to check by hand before you trust the setup, including what each test costs.
 
 ## Templates and WhatsApp
 
@@ -103,7 +103,7 @@ Dated 2026-12-16, on the author's computer:
 
 - The offline demo (`python scripts/demo.py`) started, seeded eight threads through the mock of Sent and the offline stand in model, and the console was opened in a browser: sign in, the board, five thread pages, Readiness and Orders. The screenshots in `docs/screenshots` come from it. The stand in for Sent is `scripts/mock_sent.py`. It speaks the REST calls and signed webhooks this app uses, and it does not prove how Sent itself behaves.
 - The test suite, `ruff`, `mypy` and the prose check passed. The counts are in the README.
-- Live language model runs: `scripts/live_model_check.py` with `openai/gpt-4o-mini` through OpenRouter. Two complete runs of 26 fictional texts on the final code, 0 invariant failures, and a third run that stopped when the key ran out of credit. Details and findings are in [llm-choice](llm-choice.md#what-was-run).
+- Live language model runs: `scripts/live_model_check.py` with `openai/gpt-4o-mini` through OpenRouter. Three complete runs (14, 26 and 26 fictional texts), 0 invariant failures in each, the last on the code with the fixes the earlier runs led to, and a fourth run that stopped when the key ran out of credit. Details and findings are in [llm-choice](llm-choice.md#what-was-run).
 - Postgres 17 (a throwaway Homebrew cluster): the whole suite passed against it.
 - Docker: the image built, ran as the unprivileged `app` user, and `/healthz` answered. A signed inbound text (`simulate`) with the offline model produced a stored reply and, for a request for a person, a handoff. The replies showed `failed` in the thread because the container had no Sent key. This run found that a build from a checkout whose files were mode 600 could not start, and `chmod -R a+rX /app` was added to the Dockerfile.
 - The console was clicked through in a browser: sign in, the four thread tabs, take, reply, hand back, Readiness (check again), Orders and sign out, with no page errors.
@@ -124,7 +124,7 @@ Not verified in a real run, and not claimed:
 - A deploy to Render or Vercel.
 - Docker with a real Sent key, so no reply was delivered from the container.
 - A real handoff to a person on a handset.
-- A second run of the live model check after the last changes, and any model other than the one named above.
+- A live model run since 2026-12-16, and any model other than the one named above.
 - Quiet hours on a real line. The hold was observed in the dry run, and the release was not.
 
 The sibling `two-way-support-bot` has dated real SMS, WhatsApp, Vercel, Docker and Render runs for the code that this repository shares with it (webhook, send path, console, deploy files). They show that the shared parts worked there. They are not runs of this repository.

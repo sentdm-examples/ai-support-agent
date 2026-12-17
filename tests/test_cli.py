@@ -45,7 +45,7 @@ def env_file(tmp_path: Path) -> Path:
 
 def make_settings(mock: MockSent, tmp_path: Path, **overrides: Any) -> Settings:
     knowledge = tmp_path / "harbor.yaml"
-    knowledge.write_text("topics: []\n")
+    knowledge.write_text((Path(__file__).resolve().parent.parent / "knowledge" / "harbor.yaml").read_text())
     values: dict[str, Any] = {
         "sent_dm_api_key": mock.api_key,
         "sent_base_url": mock.base_url,
@@ -496,6 +496,17 @@ def test_doctor_fails_when_the_knowledge_file_is_missing(
     )
     assert code == 1
     assert "[FAIL] Knowledge file" in out
+
+
+def test_doctor_fails_when_the_knowledge_file_does_not_load(
+    mock: MockSent, tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    broken = tmp_path / "broken.yaml"
+    broken.write_text("facts:\n  - id: x\n", encoding="utf-8")
+    code, out, _ = run(make_settings(mock, tmp_path, knowledge_file=str(broken)), "doctor", capsys=capsys)
+    assert code == 1
+    assert "[FAIL] Knowledge file" in out
+    assert "has problems" in out
 
 
 def test_doctor_warns_about_sandbox_mode_without_failing_on_it(

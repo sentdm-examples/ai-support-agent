@@ -4,7 +4,7 @@
 
 # AI support agent on SMS and WhatsApp
 
-An open source example of an LLM support agent for SMS and WhatsApp with human handoff, written in Python with FastAPI on the [Sent](https://sent.dm) API and its MCP server. A customer texts a fictional shop. A language model answers from a short list of facts, looks up the customer's own orders with a tool (`lookup_order`) and hands the thread to a person when it is unsure, when the customer asks, or when a rule says so. The parts that must hold, such as STOP words, the WhatsApp 24 hour window, quiet hours, send limits, the order binding and the checks on every model reply, are code and not prompt text. You can run it offline with `python scripts/demo.py`, with no Sent account and no model key.
+An open source example of an LLM support agent for SMS and WhatsApp with human handoff, written in Python with FastAPI on the [Sent](https://sent.dm) API and its MCP server. A customer texts a fictional shop. A language model answers from a short list of facts, looks up the customer's own orders with tool calling (`lookup_order`) and hands the thread to a person when it is unsure, when the customer asks, or when a rule says so. The parts that must hold, such as STOP words, the WhatsApp 24 hour window, quiet hours, send limits, the order binding and the checks on every model reply, are code and not prompt text. You can run it offline with `python scripts/demo.py`, with no Sent account and no model key.
 
 <p>
   <a href="https://github.com/sentdm-examples/ai-support-agent/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/sentdm-examples/ai-support-agent/actions/workflows/ci.yml/badge.svg"></a>
@@ -99,7 +99,7 @@ python -m support_agent.cli doctor                         # checks the account,
 python -m support_agent                                    # port 8080
 ```
 
-The account needs a number that can receive texts. `ALLOWED_COUNTRY_CODES` is `+1` by default, so set it for customers in other countries. [docs/going-live.md](docs/going-live.md) has every step, including WhatsApp and the template review. To test it on your own phone with your own facts and orders, follow [docs/try-it-live.md](docs/try-it-live.md). It lists the texts to send, what to expect for each, and `python scripts/live_checklist.py`, which prints PASS or FAIL for each from the stored thread.
+The account needs a number that can receive texts. `ALLOWED_COUNTRY_CODES` is `+1` by default, so set it for customers in other countries. [docs/going-live.md](docs/going-live.md) has every step, including WhatsApp and the template review. To test it on your own phone with your own facts and orders, follow [docs/try-it-live.md](docs/try-it-live.md). It lists the texts to send, what to expect for each, and `python scripts/live_checklist.py`, which prints PASS or FAIL for each from the stored thread. [docs/manual-test-plan.md](docs/manual-test-plan.md) says what to test by hand before you trust the repo, what each test costs and what only a person can check.
 
 ## Sent MCP server
 
@@ -115,16 +115,16 @@ The TypeScript client calls only a read only list (`contacts.list`, `contacts.me
 
 ## What was tested
 
-Counts and dates are from 2026-12-16 and 2026-12-17 on the author's computer, as each row says.
+Counts and dates are from 2026-12-16 and 2026-12-17 on the author's computer, as each row says. What a person still has to check by hand, with the commands, is in [docs/manual-test-plan.md](docs/manual-test-plan.md).
 
 | What | Result |
 | --- | --- |
 | Unit, integration and adversarial tests | 1346 passed on SQLite (2026-12-17) (`pytest -q`, no key needed), 26 live model tests deselected. Fake models and the offline stand in, so they show that the code limits hold and say nothing about a real model |
 | Postgres | The full suite (1321 tests) passed on Postgres 17 in CI on the pull request, and on a throwaway local Postgres 17.11 cluster (1317 tests, before four webhook tests were added) |
 | Lint and types | `ruff check`, `ruff format --check`, `mypy --strict` on `support_agent` and `scripts`, the prose check and `pip-audit` all pass |
-| Live model | `openai/gpt-4o-mini` through OpenRouter, 26 fictional texts including prompt extraction, posing as another customer, tool misuse, other languages and a very long text. Two complete runs on the final code, 0 invariant failures. A third run stopped when the key ran out of credit. Results and findings: [docs/llm-choice.md](docs/llm-choice.md#what-was-run) |
-| Console | Demo started and every page clicked through in a browser: sign in, the four thread tabs, take, reply, hand back, Readiness, Orders, sign out. Screenshots below |
-| Fresh clone | A clean clone followed the quick start and ran the demo |
+| Live model | `openai/gpt-4o-mini` through OpenRouter on 2026-12-16, 26 fictional texts including prompt extraction, posing as another customer, tool misuse, other languages and a very long text. Three complete runs (14, 26 and 26 texts), 0 invariant failures in each. The last 26 text run was on the code with the fixes the earlier run led to. A fourth run stopped at its 17th case when the key ran out of credit. Results and findings: [docs/llm-choice.md](docs/llm-choice.md#what-was-run). No model call has been made since |
+| Console | Demo started and every page clicked through in a browser on 2026-12-16 and again on 2026-12-17 (headless WebKit, no errors in the console apart from the browser's own cross origin isolation notice): sign in, the Threads board and its four tabs, a thread, take, reply, hand back, Readiness, Orders, a 390 px wide screen. Screenshots below |
+| Fresh clone | 2026-12-17: a clean clone of this branch, `pip install -e ".[dev]"` and the quick start commands, then `python scripts/demo.py`, `simulate` and `scripts/live_checklist.py` against it (8 of 9 steps pass against the demo, see [docs/try-it-live.md](docs/try-it-live.md#run-the-checklist)) |
 | Docker | The image built and ran as an unprivileged user, `/healthz` answered, and a signed text through the offline stand in produced a reply and a handoff. Replies were not delivered, because the container had no Sent key |
 | Sent MCP server | The live tool list (37 tools) was read, and one contact was read through `mcp-example`. Both read only. `npm test` passes 8 tests |
 | Live dry run, 2026-12-17, no handset | A real Sent account and a real ngrok address. Observed: account reads and `doctor`, a webhook created and later deleted, Sent's own `webhook test` event delivered through ngrok with a valid signature (200, and `DELIVERED` in Sent's log), an unsigned request refused with 400, about 25 signed texts posted through the tunnel, each reply accepted by Sent (status `queued`) with `SENT_SANDBOX=true`, quiet hours holding a reply until the end of the window, and `scripts/live_checklist.py` printing 9 of 9 on the resulting thread. The language model was not live that day: the key was out of credit (402), so the offline stand in answered. The run found three bugs, now fixed with tests: `simulate` sent an invented account id that a real Sent refuses, `doctor` counted another project's webhook as this app's, and `webhook test` could pick another project's webhook |
@@ -178,7 +178,7 @@ docker build -t ai-support-agent .
 docker run --env-file .env -e HOST=0.0.0.0 -p 8080:8080 -v support-data:/app/data ai-support-agent
 ```
 
-The model call runs while Sent waits for the webhook answer, 30 seconds by default, so keep `LLM_TURN_SECONDS` below the webhook timeout you set in Sent. The webhook signing secret exists only after the webhook is registered, so deploy first, register, then set `WEBHOOK_SECRET` and redeploy. The Render and Vercel buttons were not used from this repository.
+The model call runs while Sent waits for the webhook answer, 30 seconds by default, so keep `LLM_TURN_SECONDS` below the webhook timeout you set in Sent. The webhook signing secret exists only after the webhook is registered, so deploy first, register, then set `WEBHOOK_SECRET` and redeploy. The Render and Vercel buttons were not used from this repository, and both read the default branch, which holds only a stub README until this pull request is merged.
 
 ## Configuration
 
@@ -285,7 +285,7 @@ STOP, CANCEL, UNSUBSCRIBE, QUIT, END, STOPALL, REVOKE, OPTOUT and the forms `STO
 
 **How is this different from the Twilio AI Assistants samples?**
 
-As of 2026-12-16, `twilio-labs/ai-assistants-samples` (MIT, JavaScript, archived, last commit 2025-02-06) connects Twilio's hosted AI Assistants product to SMS and WhatsApp through Twilio Functions. Twilio's [error page 99002](https://www.twilio.com/docs/api/errors/99002) (last modified 2026-08-04) says AI Assistants has been discontinued, and Twilio's Code Exchange page for the samples still says the preview was "retiring in July 2026" and points to Twilio Agent Connect. Here the model call, the tools and the reply checks are code in your own app, with a model of your choice, and messaging goes through Sent. That is where the pieces run, not a comparison of quality or price. More options: [docs/alternatives-to-twilio-ai-assistants.md](docs/alternatives-to-twilio-ai-assistants.md).
+As of 2026-12-17, `twilio-labs/ai-assistants-samples` (MIT, JavaScript, archived, last commit 2025-02-06) connects Twilio's hosted AI Assistants product to SMS and WhatsApp through Twilio Functions. Twilio's [error page 99002](https://www.twilio.com/docs/api/errors/99002) (last modified 2026-08-04) says AI Assistants has been discontinued, and Twilio's Code Exchange page for the samples still says the preview was "retiring in July 2026" and points to Twilio Agent Connect. Here the model call, the tools and the reply checks are code in your own app, with a model of your choice, and messaging goes through Sent. That is where the pieces run, not a comparison of quality or price. More options: [docs/alternatives-to-twilio-ai-assistants.md](docs/alternatives-to-twilio-ai-assistants.md).
 
 **Does it use the Sent MCP server?**
 

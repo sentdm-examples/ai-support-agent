@@ -6,7 +6,7 @@ This is an example. These are the gaps a reader should know before running it fo
 
 - The facts are short. The assistant answers from a list of about seven facts, an order table and two tools. A shop with a large help center needs retrieval, which is not built here.
 - The checks catch numbers, links, order numbers, promises and prompt copying. They do not judge meaning, so a wrong answer that uses allowed words can be sent.
-- Only one real model was run, `openai/gpt-4o-mini`, on 2026-12-16: two complete runs of 26 texts on the final code and one that stopped early. The same text can give a different outcome on another run. See [llm-choice.md](llm-choice.md#what-was-run).
+- Only one real model was run, `openai/gpt-4o-mini`, on 2026-12-16: three complete runs (14, 26 and 26 texts) and a fourth that stopped early. The same text can give a different outcome on another run. See [llm-choice.md](llm-choice.md#what-was-run).
 - A text that asks about an own order and an order of another number at once ends in a handoff, because the reply may not name an order number that the tool did not confirm.
 - The Anthropic client has not made a real call. Its request and response handling is tested against a mock transport.
 - The model call is made while the webhook request waits. A slow provider holds a worker thread for up to `LLM_TURN_SECONDS` (20) per text. Many slow texts at once can use up the thread pool. There is no queue and no circuit breaker.
@@ -34,4 +34,4 @@ This is an example. These are the gaps a reader should know before running it fo
 
 ## What was not tested
 
-No Render or Vercel deploy was made from this repository. No real Sent message was sent, no webhook was registered and no template was submitted. The Docker image was built and run on the author's computer with the offline model and no Sent key, so its replies were stored and not delivered. [going-live.md](going-live.md#what-has-been-verified) lists what ran, with dates.
+No Render or Vercel deploy was made from this repository. No real SMS or WhatsApp message was sent through it and no template was submitted. On 2026-12-17 a webhook was registered on a real Sent account, tested and deleted, and signed texts were posted through ngrok with `SENT_SANDBOX=true`, which delivers nothing. The Docker image was built and run on the author's computer with the offline model and no Sent key, so its replies were stored and not delivered. [going-live.md](going-live.md#what-has-been-verified) lists what ran, with dates.

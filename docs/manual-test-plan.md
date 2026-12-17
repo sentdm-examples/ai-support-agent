@@ -1,0 +1,143 @@
+# What should I test by hand before I trust this repo?
+
+Run the offline smoke test (10 minutes, no account), then the live test with your own Sent account and phone (about 30 minutes, costs money), then the checks that only a person can make. The code and its tests cannot show that a text reached a handset or that a carrier stopped on STOP. This page says which checks those are and how to make them.
+
+What was already checked, and what was not, is in the README table [What was tested](../README.md#what-was-tested). This page does not repeat it. It is the list of what is left. Nothing on it was run on a handset by the author.
+
+## What you need
+
+| You need | For which part |
+| --- | --- |
+| Python 3.12 or newer, git, a browser | Part 1 |
+| Node 20 or newer | The optional MCP check in part 1 |
+| A Sent account that finished onboarding, an API key, and an SMS long code or toll free number that receives texts | Part 2 |
+| A phone that receives texts, and its number in E.164 form such as `+14155550142` | Part 2 |
+| ngrok, or another way to give your computer a public https address | Part 2 |
+| A language model key with credit | Part 2, step 6. No funded key was available to the author, so the model leg is untested through Sent |
+| A second phone number in another country, or a friend there | Part 3, check 4 |
+
+## Part 1. Offline smoke test, 10 minutes, no account, no key, no cost
+
+Nothing leaves your computer. The model is a rule based stand in and the Sent side is a local stand in.
+
+1. Fresh clone and install.
+
+   ```bash
+   git clone https://github.com/sentdm-examples/ai-support-agent.git
+   cd ai-support-agent
+   python3 -m venv .venv && source .venv/bin/activate
+   pip install -e ".[dev]"
+   ```
+
+   Pass: the install ends without an error.
+
+2. Run the checks the CI runs.
+
+   ```bash
+   ruff check . && ruff format --check . && mypy support_agent scripts && python scripts/lint_prose.py && pytest -q
+   ```
+
+   Pass: `All checks passed!`, `Success: no issues found`, `Prose check passed` and a last line such as `1347 passed, 26 deselected`. The 26 deselected tests are the live model tests. Takes about 90 seconds.
+
+3. Start the demo.
+
+   ```bash
+   python scripts/demo.py
+   ```
+
+   Pass: it prints a `Console:` address, a `Password:` and a `simulate` command, and says eight threads are ready.
+
+4. Click through the console. Open the address, sign in with the password, then check each item:
+
+   | Where | Pass when |
+   | --- | --- |
+   | Threads | The counts read 2 waiting, 2 with a person, 4 assistant replies today and 0 failed sends. The header shows `Offline stand in` |
+   | Waiting tab, the `+1***0104` thread | The reason reads "A refund above the limit". Press Take, type a reply, press Send reply. The reply shows `Queued`. Press Hand back to the assistant. The thread moves to the Assistant tab |
+   | A thread with an order lookup | The timeline names the model and `lookup_order` |
+   | Readiness | Warnings for the language model, the public address and quiet hours, and no failed item |
+   | Orders | Four demo orders, HC-1001 to HC-1004, phone numbers masked |
+   | Sign out | You return to the sign in page |
+
+5. In a second terminal, play a customer. Use the exact command the demo printed. The text below shows its shape. Replace the address with yours.
+
+   ```bash
+   source .venv/bin/activate
+   HOST=127.0.0.1 WEBHOOK_SECRET=$(python -c 'from scripts.demo import DEMO_WEBHOOK_SECRET as s; print(s)') \
+     python -m support_agent.cli simulate --from +14155550177 --text "what are your opening hours" --url http://127.0.0.1:PORT
+   ```
+
+   Pass: the command prints `The app answered 200`, and a new thread `+1***0177` appears in the console with a reply about opening hours.
+
+6. Offline version of the country check (part 3, check 4). Send a text from a number outside `ALLOWED_COUNTRY_CODES`, which is `+1` by default:
+
+   ```bash
+   HOST=127.0.0.1 WEBHOOK_SECRET=$(python -c 'from scripts.demo import DEMO_WEBHOOK_SECRET as s; print(s)') \
+     python -m support_agent.cli simulate --from +447700900123 --text "what are your opening hours" --url http://127.0.0.1:PORT
+   ```
+
+   Pass: the thread `+4***0123` has a `country_blocked` event in its timeline and no reply.
+
+7. Stop the demo with Ctrl+C. Optional: `cd mcp-example && npm install && npm test`. Pass: 8 tests pass.
+
+Fail: copy the last 20 lines of the demo output and the failing command. Where to look: [troubleshooting in going-live](going-live.md#troubleshooting).
+
+## Part 2. Live test with real Sent
+
+This follows [try-it-live](try-it-live.md), which has every command and the nine texts. This part says what to prepare, what to expect and what it costs. Read [Part 4](#part-4-risks-and-costs) first.
+
+### Account state before you start
+
+- The Sent account has finished onboarding. An account that has not can send only to its verified number (`BUSINESS_035` in the troubleshooting table of try-it-live).
+- The account has a number that receives texts. `python -m support_agent.cli number list` shows it. For US business texts, a registered sender (10DLC) is needed, or Sent reports `DELIVERY_003`.
+- The account has balance and a payment method (see the `BUSINESS_` codes in try-it-live).
+- Your phone is in a country the account can send to.
+- You know that the test creates a webhook on this account. [Clean up](try-it-live.md#clean-up) deletes it.
+
+### Steps
+
+1. Dry run first, with no delivery. In `.env` set `SENT_SANDBOX=true`, follow steps 1 to 6 of [try-it-live](try-it-live.md), and run `python -m support_agent.cli webhook test`. Pass: it prints `delivered`, `doctor` prints no `[FAIL]`, and the app log shows `POST /webhooks/sent` answered 200. Fail: see the troubleshooting table of try-it-live (`invalid_signature`, `timestamp_out_of_range`, `missing_headers`).
+2. Switch to real delivery. Set `SENT_SANDBOX=false`, restart the app.
+3. Send the nine texts of [step 7](try-it-live.md#step-7-send-the-test-texts) from your phone, in order.
+4. Run the checklist with your own values:
+
+   ```bash
+   python scripts/live_checklist.py --url http://127.0.0.1:8080 --password "$ADMIN_PASSWORD" \
+     --phone +14155550142 --order AB-1001 --other-order AB-1002
+   ```
+
+   Pass: `9 of 9 passed.` Fail: each `FAIL` line says why. The checklist reads the stored thread, so a PASS does not show that the phone received anything. Check the phone yourself.
+5. On the phone, check each text of step 7 against the "You should see on the phone" column. Write down what you actually see. That column is an expectation, not an observation.
+6. With a funded model key, run `python scripts/live_model_check.py` once before step 3. Pass: `0 invariant failure(s) in 26 case runs.` Then step 3 is the first time a real model answers a text that arrived through Sent. Read what it said in the console. A reply that is correct and polite and still wrong for your shop is not caught by any check.
+7. Clean up as in [try-it-live](try-it-live.md#clean-up): `webhook delete`, stop ngrok, remove `PUBLIC_BASE_URL` and `WEBHOOK_SECRET` from `.env`, delete `data/support.db`.
+
+Where to look when it fails: the thread timeline in the console, `GET /api/threads/{id}` after `POST /api/login`, the app log, and the message list in the Sent dashboard with its error code.
+
+## Part 3. What only a person can verify
+
+| # | Check | Why code and tests cannot show it | How to do it | Pass when |
+| --- | --- | --- | --- | --- |
+| 1 | The reply is received on a handset | The tests use `scripts/mock_sent.py`. Sent's `queued` status says Sent accepted the send, not that a carrier delivered it | Text 1 and 2 of try-it-live from your phone | The text arrives on the phone and the console tick turns to `delivered` |
+| 2 | STOP, as your carrier and Sent handle it | The app marks the contact opted out and sends nothing. What Sent or the carrier sends back, and whether a later text is blocked upstream, is theirs | Send `STOP`, then `hello`, then `START`, then `hello` | After STOP the app sends nothing. The console shows `opted_out`, then `opted_in`. Write down any text your carrier or Sent sent on its own |
+| 3 | Quiet hours on a real line | The tests move a clock. A real hold and a real release need a real sender and a real wait | Set `QUIET_HOURS` to a window that holds the current time in `BUSINESS_TIMEZONE`, restart, send `Quiet hours test` | The reply shows `held` with a release time at the end of the window, and the phone gets nothing. Then wait for the end of the window. The text must arrive once. The author saw the hold and did not see the release |
+| 4 | `ALLOWED_COUNTRY_CODES` from another country | The code compares calling codes. A real sender from another country needs a real number there | Leave the default `+1`, and text the line from a number with another country code, or ask someone there. The offline version is Part 1, step 6 | The timeline shows `country_blocked`, and no reply reaches that phone. Then add the code to `ALLOWED_COUNTRY_CODES`, restart, text again and get a reply |
+| 5 | A staff reply received on a phone | The console shows what the app handed to Sent | Text `Let me talk to a person`, take the thread, reply `Hi, this is Sam, I can help` | The text arrives from the same number, and the assistant answers nothing more on that thread |
+| 6 | WhatsApp: the 24 hour window and the template | Needs a WhatsApp sender on your account and an approved template. The author did not submit a template | Follow [whatsapp-24-hour-window](whatsapp-24-hour-window.md). Run `python -m support_agent.cli templates` (a real submission, see [going-live](going-live.md#templates-and-whatsapp)), wait for `APPROVED`, text on WhatsApp, and try a staff reply after 24 hours | A reply after 24 hours is refused with `window_closed`. The follow up template button sends the template, and the customer's answer opens a new window |
+| 7 | Render, from the button | The button reads the default branch of the repository. Until this pull request is merged the default branch holds a stub README | After the merge, press the Render button in the README, then follow the Render steps in [going-live](going-live.md#render) | The service starts, `/healthz` answers `{"ok":true}`, Readiness shows no red item after you set the keys. Delete the service afterwards |
+| 8 | Vercel, from the button | The same, and the button adds a Neon database through an integration | After the merge, press the Vercel button, then follow [the Vercel steps](going-live.md#vercel) | Same as Render. Held texts go out only with a request or a cron call, see the cron note in going-live. Delete the project and the database afterwards |
+| 9 | What a real model does with your own facts | Tests use fake models. One model was run on fictional texts, on one day | Part 2, step 6, with the facts of your shop | You read the replies and judge them |
+
+## Part 4. Risks and costs
+
+| Item | What to know |
+| --- | --- |
+| A number | A number on your Sent account has its own cost in Sent's pricing. The author did not read the price list, so this page states none. Check the Sent dashboard before you buy one |
+| Texts | Each reply and each text you send counts on your Sent account like any other text, and carriers may charge on your own phone. Nine texts, plus a few for the extra checks, is the size of this test. `SENT_SANDBOX=true` validates the send and delivers nothing |
+| Registration | US business texts need a registered sender, which is a step in the Sent dashboard that you finish before the test. The author did not read what it costs or how long it takes |
+| Model key | The model is paid per call by its provider. The author's 2026-12-16 runs (about 130 small calls on `openai/gpt-4o-mini` through OpenRouter) cost 0.0156 USD. A different model costs different. The caps `LLM_CALLS_PER_CONTACT_PER_HOUR`, `MAX_LLM_CALLS_PER_HOUR` and `MAX_LLM_CALLS_PER_DAY` bound the spend of a live line |
+| No credit | A key with no credit answers 402. The app then hands every thread to a person and says so on the thread. That tests the handoff and nothing else |
+| Customer data | The customer's text, the recent messages and order results go to the model provider you choose. Use fictional orders and your own number |
+| A public address | ngrok exposes your computer's port 8080 to the internet while it runs. The webhook is signed, and the console needs `ADMIN_PASSWORD`. Stop ngrok when you finish |
+| The webhook | A webhook is created on your Sent account and removed by `webhook delete`. If you skip the cleanup, Sent keeps posting to a dead address |
+| Render and Vercel | Both can bill. Render's blueprint names the `starter` plan with a disk, which Render may bill. Delete the service and the database after the test |
+
+If a check fails, open an issue with the command, the last lines of output and the console timeline of the thread. Do not paste an API key, a webhook secret or a real customer number.

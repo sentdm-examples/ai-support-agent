@@ -51,7 +51,7 @@ The assistant answers only from a short list of facts in a YAML file, and from t
 
 ```bash
 cp knowledge/harbor.yaml knowledge/mine.yaml
-sed -i.bak 's/HC-1234/AB-1234/g; s/^order_prefix: HC/order_prefix: AB/' knowledge/mine.yaml
+sed -i.bak 's/HC-1234/AB-1234/g; s/^order_prefix: HC/order_prefix: AB/' knowledge/mine.yaml && rm knowledge/mine.yaml.bak
 ```
 
 Pick your own two letters instead of `AB` in both places. The prefix is the start of your order numbers. Then open `knowledge/mine.yaml`, delete everything from the line `facts:` to the end of the file and paste your facts there. This is a blank template:
@@ -86,7 +86,7 @@ facts:
 
 The file above `facts:` holds the fixed texts the code sends (help, the handoff notice) and the word lists that always go to a person. It is explained in [features](features.md#the-knowledge-file). Set `KNOWLEDGE_FILE=knowledge/mine.yaml` in `.env`.
 
-Check: `python -m support_agent.cli doctor` prints no `[FAIL] Knowledge file` line. A mistake in the file stops the app at start and names the line.
+Check: `python -m support_agent.cli doctor` prints no `[FAIL] Knowledge file` line. A missing file or a mistake in it shows there with the problem. The app also refuses to start on such a mistake and names the line.
 
 ## Step 3. Add your own orders
 
@@ -127,7 +127,7 @@ Check: the list shows both orders, with the phone numbers masked, and ends with 
 python scripts/live_model_check.py
 ```
 
-This makes about 20 model calls on fictional texts, prints what the model said and sends nothing to a phone. Check: it ends with `0 invariant failure(s)`. A 402 means the key has no credit, see the table below.
+This runs 26 fictional texts, each with one to three model calls, prints what the model said and sends nothing to a phone. Check: it ends with `0 invariant failure(s) in 26 case runs.` A 402 means the key has no credit, see the table below.
 
 ## Step 5. Start the app and a public address
 
@@ -226,6 +226,8 @@ PASS  Question from the facts: reply status delivered. a reply was stored and Se
 ```
 
 It sends nothing and changes nothing. A step that fails says why, for example `no inbound text ... found, send it first`. Fix the cause, send the text again and run it again. It reads the stored thread, so it can tell you a reply was stored and Sent accepted it, and it cannot tell you the text reached the phone. You see that on the phone.
+
+You can also point it at the offline demo to see how it behaves. Start `python scripts/demo.py --no-seed`, play the nine texts with the `simulate` command the demo prints (use `--from +14155550101` and the orders `HC-1001` and `HC-1002`, which the demo owns and knows), and run the checklist with the demo's address and password. If the thread goes to a person early, because two answers in a row were not usable, take it in the console, hand it back and send the next text again. Send `Let me talk to a person` last, take the thread and reply once. Expect 8 of 9 at best: the demo turns quiet hours off, so the quiet hours step cannot pass there. That step passes only on an app with `QUIET_HOURS` set to a window that holds the current time.
 
 ## Clean up
 

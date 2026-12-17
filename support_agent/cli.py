@@ -349,12 +349,24 @@ def _check_settings(settings: Settings) -> list[Check]:
                 "Set KNOWLEDGE_FILE to the answers file.",
             )
         )
+    else:
+        try:
+            load_knowledge(settings.knowledge_path, max_chars=settings.max_message_chars)
+        except KnowledgeError as error:
+            checks.append(
+                Check(
+                    "FAIL",
+                    "Knowledge file",
+                    f"{settings.knowledge_file} has problems: {'; '.join(error.problems[:3])}",
+                    "Correct the file, or set KNOWLEDGE_FILE to another one.",
+                )
+            )
     ignored = ("SENT_DM_API_KEY", "WEBHOOK_SECRET")
     warnings = [line for line in settings.startup_warnings() if not line.startswith(ignored)]
     for line in warnings:
         checks.append(Check("warn", "Settings", line))
     if not checks:
-        checks.append(Check("ok", "Settings", "knowledge file found, no warnings"))
+        checks.append(Check("ok", "Settings", "knowledge file loads, no warnings"))
     return checks
 
 
