@@ -1,8 +1,5 @@
 <p align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="docs/banner-dark.svg">
-    <img src="docs/banner.svg" alt="AI support agent on SMS and WhatsApp: a customer text goes through code rules, a model with an order lookup tool and a handoff tool, and reply checks, then is sent once or handed to a person" width="100%">
-  </picture>
+  <img src="docs/banner.svg" alt="AI support agent on SMS and WhatsApp: a customer text goes through code rules, a model with an order lookup tool and a handoff tool, and reply checks, then is sent once or handed to a person" width="100%">
 </p>
 
 # AI support agent on SMS and WhatsApp
@@ -46,10 +43,7 @@ The demo starts the real app against a stand in for Sent and a rule based stand 
 ## How a text is handled
 
 <p align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="docs/text-handling-dark.svg">
-    <img src="docs/text-handling.svg" alt="Six steps: webhook checks, code rules, model budget, model with two tools, reply checks and send rules. Code rules, the model and the reply checks can hand the thread to a person." width="100%">
-  </picture>
+  <img src="docs/text-handling.svg" alt="Six steps: webhook checks, code rules, model budget, model with two tools, reply checks and send rules. Code rules, the model and the reply checks can hand the thread to a person." width="100%">
 </p>
 
 1. Sent posts a signed `message.received` event. The app checks the signature and a 5 minute window, claims the event id once and stores the text once.

@@ -31,7 +31,7 @@ A change to the `Dockerfile` needs a real build and a run of `/healthz`, because
 
 ## Images
 
-`docs/banner.svg`, `docs/banner-dark.svg`, `docs/social-preview.svg` and the two `text-handling` SVGs are hand written. After you edit one, render it in a browser at its own size and look at it: text that is too wide for its card is the usual mistake. Export `docs/social-preview.png` from the SVG when it changes. Screenshots come from `python scripts/demo.py`.
+`docs/banner.svg`, `docs/social-preview.svg`, `docs/text-handling.svg` and `docs/flow.svg` are one version each, in Sent's light brand style (values and sources are in the comment at the top of `docs/banner.svg`). Each has its own solid rounded background, so it reads the same on GitHub in light and dark mode, and all text is converted to outlines, because GitHub does not load web fonts in an SVG. A hand edit of the text is therefore not possible: regenerate the image. After you change one, render it in a browser at its own size and look at it, and check it on a light and on a dark page. Export `docs/social-preview.png` from `social-preview.svg` when it changes. Screenshots come from `python scripts/demo.py`.
 
 ## Style
 

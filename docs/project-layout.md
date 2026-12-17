@@ -15,8 +15,7 @@ ai-support-agent/
 │   ├── alternatives-to-twilio-ai-assistants.md  Options, with the dated Twilio facts
 │   ├── another-customers-order.md   Why the model cannot read another customer's order, with live results
 │   ├── architecture.md              One text from webhook to reply
-│   ├── banner.svg                   Header image of the README, light
-│   ├── banner-dark.svg              The same, for dark mode
+│   ├── banner.svg                   Header image of the README, in Sent's light style, text outlined
 │   ├── demo.gif                     A walk through the demo console
 │   ├── faq.md                       The longer FAQ
 │   ├── features.md                  States, handoff reasons, the turn, tools, checks, limits, every setting
@@ -32,8 +31,7 @@ ai-support-agent/
 │   ├── security.md                  Threat model, rules and known limits
 │   ├── social-preview.png           The repository card image, exported from the SVG
 │   ├── social-preview.svg           The repository card image source
-│   ├── text-handling.svg            How one text is handled, light
-│   ├── text-handling-dark.svg       The same, for dark mode
+│   ├── text-handling.svg            How one text is handled
 │   └── whatsapp-24-hour-window.md   The window rule and what the app enforces
 ├── knowledge/
 │   └── harbor.yaml                  Facts, fixed messages and the words that always go to a person
