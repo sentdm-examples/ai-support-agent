@@ -21,6 +21,7 @@ ai-support-agent/
 │   ├── features.md                  States, handoff reasons, the turn, tools, checks, limits, every setting
 │   ├── flow.svg                     Sequence of one conversation
 │   ├── going-live.md                Setup order, deploy steps, troubleshooting, what has been verified
+│   ├── try-it-live.md               Guide to testing on your own phone, with nine test texts
 │   ├── hosted-ai-agent-or-build-your-own.md  What each choice gives you and costs you
 │   ├── human-handoff.md             When and how a thread moves to a person
 │   ├── limitations.md               What the agent does not do and what was not tested
@@ -43,6 +44,7 @@ ai-support-agent/
 │   ├── demo.py                      Runs the app, the stand in for Sent and the offline model with eight seeded threads
 │   ├── lint_prose.py                The prose check that CI runs
 │   ├── live_model_check.py          Runs hostile and ordinary texts against a real model
+│   ├── live_checklist.py            PASS or FAIL for each test text of try-it-live, from the stored thread
 │   ├── mock_sent.py                 The stand in for Sent: REST calls and signed webhooks
 │   └── seed_demo.py                 Makes the eight demo threads through the real paths
 ├── support_agent/

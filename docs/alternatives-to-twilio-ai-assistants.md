@@ -23,7 +23,7 @@ So the product is discontinued according to the error page, and the older "retir
 
 ## When to run it yourself
 
-Run the agent in your own app when you want the order binding, the handoff rules and the reply checks to be code you can read and test. This example has 1323 tests that pass on SQLite, and the full suite passed on Postgres 17 in CI. It has been run against one real model only ([llm-choice.md](llm-choice.md#what-was-run)), and no real SMS or WhatsApp message has been sent through it yet ([going-live.md](going-live.md#what-has-been-verified)).
+Run the agent in your own app when you want the order binding, the handoff rules and the reply checks to be code you can read and test. This example has 1346 tests that pass on SQLite, and the full suite passed on Postgres 17 in CI. It has been run against one real model only ([llm-choice.md](llm-choice.md#what-was-run)), and no real SMS or WhatsApp message has been sent through it yet ([going-live.md](going-live.md#what-has-been-verified)).
 
 ## When not to
 

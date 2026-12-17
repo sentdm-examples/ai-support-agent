@@ -156,24 +156,24 @@ def inbound_event(
     text: str,
     channel: str,
     now: float,
-    account_id: str = "acct_mock_1",
+    account_id: str | None = "acct_mock_1",
 ) -> dict[str, Any]:
-    """A `message.received` event with the payload fields in Sent's event reference."""
-    return {
-        "field": "message",
-        "event": "message.received",
-        "timestamp": _iso(now),
-        "payload": {
-            "message_id": message_id,
-            "updated_at": _iso(now),
-            "account_id": account_id,
-            "inbound_number": from_phone,
-            "outbound_number": to_phone,
-            "text": text,
-            "channel": channel,
-            "received_at": _iso(now),
-        },
+    """A `message.received` event with the payload fields in Sent's event reference.
+
+    With `account_id=None` the payload has none, so the app sends as the organization and never as a sender profile.
+    """
+    payload: dict[str, Any] = {
+        "message_id": message_id,
+        "updated_at": _iso(now),
+        "inbound_number": from_phone,
+        "outbound_number": to_phone,
+        "text": text,
+        "channel": channel,
+        "received_at": _iso(now),
     }
+    if account_id is not None:
+        payload["account_id"] = account_id
+    return {"field": "message", "event": "message.received", "timestamp": _iso(now), "payload": payload}
 
 
 def status_event(

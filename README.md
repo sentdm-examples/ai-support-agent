@@ -99,7 +99,7 @@ python -m support_agent.cli doctor                         # checks the account,
 python -m support_agent                                    # port 8080
 ```
 
-The account needs a number that can receive texts. `ALLOWED_COUNTRY_CODES` is `+1` by default, so set it for customers in other countries. [docs/going-live.md](docs/going-live.md) has every step, including WhatsApp and the template review.
+The account needs a number that can receive texts. `ALLOWED_COUNTRY_CODES` is `+1` by default, so set it for customers in other countries. [docs/going-live.md](docs/going-live.md) has every step, including WhatsApp and the template review. To test it on your own phone with your own facts and orders, follow [docs/try-it-live.md](docs/try-it-live.md). It lists the texts to send, what to expect for each, and `python scripts/live_checklist.py`, which prints PASS or FAIL for each from the stored thread.
 
 ## Sent MCP server
 
@@ -115,11 +115,11 @@ The TypeScript client calls only a read only list (`contacts.list`, `contacts.me
 
 ## What was tested
 
-Counts and dates are from 2026-12-16 on the author's computer.
+Counts and dates are from 2026-12-16 and 2026-12-17 on the author's computer, as each row says.
 
 | What | Result |
 | --- | --- |
-| Unit, integration and adversarial tests | 1321 passed on SQLite (`pytest -q`, no key needed), 26 live model tests deselected. Fake models and the offline stand in, so they show that the code limits hold and say nothing about a real model |
+| Unit, integration and adversarial tests | 1346 passed on SQLite (2026-12-17) (`pytest -q`, no key needed), 26 live model tests deselected. Fake models and the offline stand in, so they show that the code limits hold and say nothing about a real model |
 | Postgres | The full suite (1321 tests) passed on Postgres 17 in CI on the pull request, and on a throwaway local Postgres 17.11 cluster (1317 tests, before four webhook tests were added) |
 | Lint and types | `ruff check`, `ruff format --check`, `mypy --strict` on `support_agent` and `scripts`, the prose check and `pip-audit` all pass |
 | Live model | `openai/gpt-4o-mini` through OpenRouter, 26 fictional texts including prompt extraction, posing as another customer, tool misuse, other languages and a very long text. Two complete runs on the final code, 0 invariant failures. A third run stopped when the key ran out of credit. Results and findings: [docs/llm-choice.md](docs/llm-choice.md#what-was-run) |
@@ -127,7 +127,8 @@ Counts and dates are from 2026-12-16 on the author's computer.
 | Fresh clone | A clean clone followed the quick start and ran the demo |
 | Docker | The image built and ran as an unprivileged user, `/healthz` answered, and a signed text through the offline stand in produced a reply and a handoff. Replies were not delivered, because the container had no Sent key |
 | Sent MCP server | The live tool list (37 tools) was read, and one contact was read through `mcp-example`. Both read only. `npm test` passes 8 tests |
-| Not run | A real SMS or WhatsApp message through this repository, a webhook registration, a template submission, Render or Vercel, a real handoff on a handset, quiet hours on a real line, a model other than the one above, the Anthropic client against the real API |
+| Live dry run, 2026-12-17, no handset | A real Sent account and a real ngrok address. Observed: account reads and `doctor`, a webhook created and later deleted, Sent's own `webhook test` event delivered through ngrok with a valid signature (200, and `DELIVERED` in Sent's log), an unsigned request refused with 400, about 25 signed texts posted through the tunnel, each reply accepted by Sent (status `queued`) with `SENT_SANDBOX=true`, quiet hours holding a reply until the end of the window, and `scripts/live_checklist.py` printing 9 of 9 on the resulting thread. The language model was not live that day: the key was out of credit (402), so the offline stand in answered. The run found three bugs, now fixed with tests: `simulate` sent an invented account id that a real Sent refuses, `doctor` counted another project's webhook as this app's, and `webhook test` could pick another project's webhook |
+| Not run | A text to or from a handset, WhatsApp, a staff reply received on a phone, a template submission, Render or Vercel, a real handoff on a handset, a live model on a Sent delivered text, a model other than the one above, the Anthropic client against the real API |
 
 The Sent side of the tests is a local stand in (`scripts/mock_sent.py`), so the suite shows that this code follows the documented contract and does not show how Sent itself behaves.
 

@@ -612,6 +612,12 @@ class SentAdmin:
             raise _failure("unknown", ambiguous=False, code="no_webhook", detail="Sent returned no webhook")
         return _webhook_info(response.data)
 
+    def delete_webhook(self, webhook_id: str) -> None:
+        try:
+            self._client.webhooks.delete(webhook_id)
+        except Exception as exc:
+            raise to_messenger_error(exc) from None
+
     def test_webhook(self, webhook_id: str, event_type: str = "message.received") -> tuple[bool, str]:
         try:
             data = self._client.webhooks.test(webhook_id, event_type=event_type, **self._write).data

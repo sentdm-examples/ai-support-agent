@@ -10,11 +10,11 @@ Run the steps in this order. Each one needs the one before it.
 4. **Settings.** Run `cp .env.example .env` and set `SENT_DM_API_KEY`. Set `ADMIN_PASSWORD` and `SESSION_SECRET` too if the app will bind anything but a loopback address. `ALLOWED_COUNTRY_CODES` is `+1` by default, so if customers write from other countries set it, for example `+1,+44`. The assistant does not reply to a number outside the list.
 5. **The template.** Run `python -m support_agent.cli templates`. It reads every file in `templates/`, creates `support_follow_up` if the account has none by that name, submits it for review and prints its status. `--check` only validates it in Sent's sandbox mode and creates nothing. Texts that use a template that is still `PENDING` are blocked, so wait for `APPROVED`.
 6. **Orders.** Copy `orders.example.json`, fill in your orders and run `python -m support_agent.cli orders import orders.json`. Required columns are `number`, `phone`, `status` and `items`. `eta`, `customer_name` and `total` are optional. The import is all or nothing, a re-import updates existing order numbers, and a customer sees an order only when texting from its `phone`. `orders list` shows what is loaded. Keep real order files out of git: `orders.json` and `orders.csv` are in `.gitignore`. Run the import against the same database the app uses, so set `DATABASE_URL` or `DATABASE_PATH` the same way. Details are in [features](features.md#orders).
-7. **The webhook.** Run `python -m support_agent.cli webhook register https://your-address.example.com`. The address must be https, except a loopback address. The command registers `/webhooks/sent` for message and contact events (so opt outs and opt ins reach the app) and saves the signing secret to `.env` as `WEBHOOK_SECRET`. Sent shows that secret only when it creates the webhook, so keep the file. A second run finds the webhook and prints `Already registered`. Restart the app to load the secret. `python -m support_agent.cli webhook test` asks Sent to deliver a test event.
+7. **The webhook.** Run `python -m support_agent.cli webhook register https://your-address.example.com`. The address must be https, except a loopback address. The command registers `/webhooks/sent` for message and contact events (so opt outs and opt ins reach the app) and saves the signing secret to `.env` as `WEBHOOK_SECRET`. Sent shows that secret only when it creates the webhook, so keep the file. A second run finds the webhook and prints `Already registered`. Restart the app to load the secret. `python -m support_agent.cli webhook test` asks Sent to deliver a test event to the webhook at `PUBLIC_BASE_URL`, and `python -m support_agent.cli webhook delete https://your-address.example.com` deletes the one at an address.
    If the account has several sender profiles that share a WhatsApp number, or the profiles own the number, add `--inheritable` to the command. Without it Sent does not deliver the replies that it routes to a profile.
 8. **Doctor.** Run `python -m support_agent.cli doctor`. It checks the key, the account, the template, the webhook and its secret, the number, the database and the settings, and sends nothing. Each failure comes with a fix.
 9. **Run.** `python -m support_agent` serves on port 8080. Sign in, open Readiness and check that every item is OK or a warning you accept.
-10. **A real text.** Text the number from a phone you own. The thread appears under Threads. Ask something the facts cover, then ask for a person, take the thread and reply.
+10. **A real text.** Text the number from a phone you own. The thread appears under Threads. Ask something the facts cover, then ask for a person, take the thread and reply. [try-it-live](try-it-live.md) is a guide for this step with nine test texts, the expected result of each and a script that checks them.
 
 ## Templates and WhatsApp
 
@@ -27,6 +27,8 @@ Run the steps in this order. Each one needs the one before it.
 - The channel of a contact is the channel of its newest text, and a send is pinned to it. A contact who writes on SMS and on WhatsApp is one thread.
 
 ## Running on your computer
+
+To try it on your own phone, follow [try-it-live](try-it-live.md). The rest of this section is for a test without a phone.
 
 `python -m support_agent` binds `127.0.0.1`. Sent cannot reach it, so there are two ways to try it. Run `python scripts/demo.py`, which needs no account. Or start the app with a `WEBHOOK_SECRET` of your own choosing in the form `whsec_` plus base64, and post a signed text to it:
 
@@ -107,15 +109,23 @@ Dated 2026-12-16, on the author's computer:
 - The console was clicked through in a browser: sign in, the four thread tabs, take, reply, hand back, Readiness (check again), Orders and sign out, with no page errors.
 - The Sent MCP server's tool list (37 tools) was read with the account's API key, and one existing contact was read through `mcp-example`. Both are read only, see [mcp](mcp.md#what-was-run).
 
+Dated 2026-12-17, a dry run with a real Sent account and a real ngrok address, with no handset (the record is in the README table and in [try-it-live](try-it-live.md#what-was-run-for-this-guide)):
+
+- `doctor`, `templates` (the template already existed, so nothing was created) and the number list ran against the account.
+- `webhook register` created a real webhook, and `webhook delete` removed it afterwards. Sent's `webhook test` event reached the app through ngrok, passed the signature check and answered 200.
+- Signed inbound texts posted through the tunnel were answered, and Sent accepted each reply in sandbox mode. The language model was not live in that run, because its key had no credit.
+- The run found and fixed three faults: `simulate` carried an invented account id that a real Sent refuses, `doctor` counted another project's webhook as this app's, and `webhook test` could test another project's webhook.
+
 Not verified in a real run, and not claimed:
 
-- Any real SMS or WhatsApp message through this repository: no inbound text, no assistant reply, no staff reply, no template send, no delivery status.
-- Registering the webhook, submitting the template or reading the number list against a real account.
+- Any real SMS or WhatsApp message through this repository: no text delivered to or from a handset, no staff reply received, no template send, no delivery status from a real send.
+- Submitting the template: it already existed on the account.
+- A live model answering a text that arrived through Sent.
 - A deploy to Render or Vercel.
 - Docker with a real Sent key, so no reply was delivered from the container.
 - A real handoff to a person on a handset.
 - A second run of the live model check after the last changes, and any model other than the one named above.
-- Quiet hours on a real line.
+- Quiet hours on a real line. The hold was observed in the dry run, and the release was not.
 
 The sibling `two-way-support-bot` has dated real SMS, WhatsApp, Vercel, Docker and Render runs for the code that this repository shares with it (webhook, send path, console, deploy files). They show that the shared parts worked there. They are not runs of this repository.
 

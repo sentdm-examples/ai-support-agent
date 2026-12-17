@@ -702,6 +702,8 @@ class MockSent:
                 if method == "POST":
                     return self._idempotent(headers, payload, lambda: self._create_webhook(payload))
             match = re.fullmatch(r"/v3/webhooks/([^/]+)", path)
+            if match and method == "DELETE":
+                return self._delete_webhook(match.group(1))
             if match and method == "PUT":
                 hook_id = match.group(1)
                 return self._idempotent(headers, payload, lambda: self._update_webhook(hook_id, payload))
@@ -1035,6 +1037,13 @@ class MockSent:
         return ok(self._template_json(template))
 
     # Webhooks
+
+    def _delete_webhook(self, hook_id: str) -> Reply:
+        hook = next((h for h in self.webhooks if h.id == hook_id), None)
+        if hook is None:
+            return refuse(404, "RESOURCE_001", "Webhook not found")
+        self.webhooks.remove(hook)
+        return Reply(204)
 
     def _webhook_json(self, hook: MockWebhook, with_secret: bool) -> Json:
         data: Json = {

@@ -260,6 +260,64 @@ def test_webhook_test_without_a_registered_webhook_says_how_to_register_one(
     assert "Fix: python -m support_agent.cli webhook register" in err
 
 
+def test_webhook_test_tests_this_apps_webhook_and_not_another_projects(
+    mock: MockSent, app: StandIn, tmp_path: Path, env_file: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    other = mock.register_webhook("https://another-project.example/webhooks/sent", "whsec_unused")
+    settings = make_settings(mock, tmp_path, public_base_url=app.url)
+    run(settings, "webhook", "register", app.url, capsys=capsys, env_file=env_file)
+    mine = next(h for h in mock.webhooks if h.id != other.id)
+    code, out, _ = run(settings, "webhook", "test", capsys=capsys)
+    assert code == 0
+    assert mine.endpoint_url in out
+    assert other.endpoint_url not in out
+
+
+def test_webhook_test_refuses_to_guess_between_webhooks_when_the_address_is_unknown(
+    mock: MockSent, tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    mock.register_webhook("https://one.example/webhooks/sent", "whsec_unused")
+    mock.register_webhook("https://two.example/webhooks/sent", "whsec_unused")
+    code, out, err = run(make_settings(mock, tmp_path), "webhook", "test", capsys=capsys)
+    assert code == 1
+    assert "Delivered" not in out
+    assert "PUBLIC_BASE_URL" in err
+
+
+def test_doctor_does_not_count_another_projects_webhook_as_this_apps(
+    mock: MockSent, tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    mock.add_template(TEMPLATE_NAME, status="APPROVED")
+    mock.register_webhook("https://another-project.example/webhooks/sent", "whsec_unused")
+    settings = make_settings(mock, tmp_path, public_base_url="https://my-app.example")
+    _, out, _ = run(settings, "doctor", capsys=capsys)
+    line = next(item for item in out.splitlines() if item.startswith(("[warn] Webhook:", "[FAIL] Webhook:")))
+    assert "https://my-app.example/webhooks/sent" in line
+    assert "another-project.example" in line
+
+
+def test_webhook_delete_removes_only_the_webhook_at_the_given_address(
+    mock: MockSent, app: StandIn, tmp_path: Path, env_file: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    other = mock.register_webhook("https://another-project.example/webhooks/sent", "whsec_unused")
+    settings = make_settings(mock, tmp_path)
+    run(settings, "webhook", "register", app.url, capsys=capsys, env_file=env_file)
+    code, out, _ = run(settings, "webhook", "delete", app.url, capsys=capsys)
+    assert code == 0
+    assert "Deleted the webhook at " + app.url in out
+    assert [h.id for h in mock.webhooks] == [other.id]
+
+
+def test_webhook_delete_for_an_address_with_no_webhook_changes_nothing(
+    mock: MockSent, tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    other = mock.register_webhook("https://another-project.example/webhooks/sent", "whsec_unused")
+    code, _, err = run(make_settings(mock, tmp_path), "webhook", "delete", "https://nothing.example", capsys=capsys)
+    assert code == 1
+    assert "No active webhook is registered at https://nothing.example/webhooks/sent" in err
+    assert [h.id for h in mock.webhooks] == [other.id]
+
+
 # --- number ----------------------------------------------------------------------------------
 
 
@@ -481,6 +539,35 @@ def test_simulate_posts_a_request_the_verifier_accepts(
     assert CUSTOMER not in out
     assert "+1***0142" in out
     assert "answered 200" in out
+
+
+def test_simulate_does_not_invent_an_account_id_that_a_real_sent_would_refuse_as_a_profile(
+    mock: MockSent, app: StandIn, tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    run(make_settings(mock, tmp_path), "simulate", "--text", "hi", "--url", app.url, capsys=capsys)
+    event = json.loads(app.sent("POST", "/webhooks/sent")[0].raw)
+    assert "account_id" not in event["payload"]
+
+
+def test_simulate_carries_the_organizations_account_id_when_it_is_set_or_given(
+    mock: MockSent, app: StandIn, tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    run(
+        make_settings(mock, tmp_path, sent_account_id="org-1"),
+        "simulate",
+        "--text",
+        "a",
+        "--url",
+        app.url,
+        capsys=capsys,
+    )
+    run(
+        make_settings(mock, tmp_path, sent_account_id="org-1"),
+        *("simulate", "--text", "b", "--account-id", "profile-2", "--url", app.url),
+        capsys=capsys,
+    )
+    first, second = (json.loads(r.raw)["payload"]["account_id"] for r in app.sent("POST", "/webhooks/sent"))
+    assert (first, second) == ("org-1", "profile-2")
 
 
 def test_each_simulated_message_is_a_new_event(

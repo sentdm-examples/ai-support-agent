@@ -240,8 +240,34 @@ def run_webhook_register(admin: SentAdmin, address: str, env_file: Path, *, inhe
     return 0
 
 
-def run_webhook_test(admin: SentAdmin) -> int:
+def run_webhook_delete(admin: SentAdmin, address: str) -> int:
+    endpoint = webhook_endpoint(address)
+    hooks = _find_webhooks(admin, endpoint)
+    if not hooks:
+        print(f"No active webhook is registered at {endpoint}.", file=sys.stderr)
+        return 1
+    for hook in hooks:
+        admin.delete_webhook(hook.id)
+    print(f"Deleted the webhook at {address}. Sent no longer posts events there.")
+    return 0
+
+
+def run_webhook_test(admin: SentAdmin, settings: Settings) -> int:
     hooks = _find_webhooks(admin)
+    if settings.public_base_url:
+        expected = webhook_endpoint(settings.public_base_url)
+        hooks = [hook for hook in hooks if hook.endpoint_url == expected]
+        if not hooks:
+            print(f"No active webhook is registered at {expected}.", file=sys.stderr)
+            print(f"Fix: python -m support_agent.cli webhook register {settings.public_base_url}", file=sys.stderr)
+            return 1
+    elif len(hooks) > 1:
+        print(
+            f"{len(hooks)} active webhooks end with {WEBHOOK_PATH}, and the test would pick one at random.",
+            file=sys.stderr,
+        )
+        print("Fix: set PUBLIC_BASE_URL to the address of this app, so the test goes to its webhook.", file=sys.stderr)
+        return 1
     if not hooks:
         print("No active webhook ends with " + WEBHOOK_PATH + ".", file=sys.stderr)
         print("Fix: python -m support_agent.cli webhook register https://your-address", file=sys.stderr)
@@ -392,7 +418,17 @@ def _check_webhook(settings: Settings, admin: SentAdmin, profiles: int = 0) -> l
     except MessengerError as error:
         checks.append(Check("FAIL", "Webhook", str(error), FIXES[error.kind]))
     else:
-        if hooks and profile_events_missing(hooks, profiles):
+        expected = webhook_endpoint(settings.public_base_url) if settings.public_base_url else ""
+        if hooks and expected and all(h.endpoint_url != expected for h in hooks):
+            checks.append(
+                Check(
+                    "warn",
+                    "Webhook",
+                    f"a webhook exists at {hooks[0].endpoint_url}, which is not this app's address {expected}",
+                    "Register this app's address, or set PUBLIC_BASE_URL to the address the webhook points at.",
+                )
+            )
+        elif hooks and profile_events_missing(hooks, profiles):
             checks.append(Check("warn", "Webhook", INHERITABLE_DETAIL.format(count=profiles), INHERITABLE_FIX))
         elif hooks:
             checks.append(Check("ok", "Webhook", f"registered at {hooks[0].endpoint_url}"))
@@ -489,6 +525,8 @@ def run_simulate(settings: Settings, args: argparse.Namespace) -> int:
         text=args.text,
         channel=args.channel,
         now=now,
+        # A real Sent reads this as the sender profile that received the text and refuses an id it does not know.
+        account_id=args.account_id or settings.sent_account_id or None,
     )
     body = encode_event(event)
     headers = signed_headers(settings.webhook_secret, body, now=now, legacy=args.legacy_headers)
@@ -580,7 +618,7 @@ def build_parser() -> argparse.ArgumentParser:
     commands = parser.add_subparsers(dest="command", required=True)
     templates = commands.add_parser("templates", help="create and submit the templates in templates/")
     templates.add_argument("--check", action="store_true", help="only validate them with Sent's sandbox mode")
-    webhook = commands.add_parser("webhook", help="register or test the webhook")
+    webhook = commands.add_parser("webhook", help="register, test or delete the webhook")
     webhook_commands = webhook.add_subparsers(dest="action", required=True)
     register = webhook_commands.add_parser("register", help="register a public https address")
     register.add_argument("address")
@@ -591,6 +629,8 @@ def build_parser() -> argparse.ArgumentParser:
         "a WhatsApp number or when profiles own the number",
     )
     webhook_commands.add_parser("test", help="send a test event to the registered webhook")
+    delete = webhook_commands.add_parser("delete", help="delete the webhook registered for an address")
+    delete.add_argument("address")
     number = commands.add_parser("number", help="the account's numbers")
     number_commands = number.add_subparsers(dest="action", required=True)
     number_commands.add_parser("list", help="list sending numbers")
@@ -601,6 +641,11 @@ def build_parser() -> argparse.ArgumentParser:
     simulate.add_argument("--channel", choices=["sms", "whatsapp", "rcs"], default="sms")
     simulate.add_argument("--to", default="+14155550100", help="the business number that receives it")
     simulate.add_argument("--url", default=os.environ.get("APP_URL", DEFAULT_APP_URL), help="the app's address")
+    simulate.add_argument(
+        "--account-id",
+        default="",
+        help="the Sent account id the event carries. Default SENT_ACCOUNT_ID, or none. A real Sent refuses unknown ids",
+    )
     simulate.add_argument("--legacy-headers", action="store_true", help="sign with the older x-webhook-* header set")
     orders = commands.add_parser("orders", help="load or show the orders the agent can look up")
     orders_commands = orders.add_subparsers(dest="action", required=True)
@@ -640,8 +685,10 @@ def main(
             return run_templates(settings, admin, check=args.check)
         if args.command == "webhook" and args.action == "register":
             return run_webhook_register(admin, args.address, env_file or ENV_FILE, inheritable=args.inheritable)
+        if args.command == "webhook" and args.action == "delete":
+            return run_webhook_delete(admin, args.address)
         if args.command == "webhook":
-            return run_webhook_test(admin)
+            return run_webhook_test(admin, settings)
         return run_number_list(admin)
     except MessengerError as error:
         _fail(error)
