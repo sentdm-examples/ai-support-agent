@@ -4,7 +4,7 @@ import path from 'node:path';
 /** The repository root, where `scripts/demo.py` is run from. */
 export const REPO_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 export const PASSWORD = 'demo-passphrase-2026';
-export const ORDERS_FILE = 'e2e/fixtures/orders.json';
+export const ORDERS_FILE = 'e2e/fixtures/test-orders.json';
 /** The staff member the seeded threads belong to. Signing in as this name takes over Sam's threads. */
 export const SEEDED_STAFF = 'Sam Rivera';
 

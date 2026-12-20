@@ -43,7 +43,7 @@ ai-support-agent/
 ├── e2e/                             Playwright browser tests of the console against the offline demo
 │   ├── playwright.config.ts         Projects for four browsers, and the demos it starts
 │   ├── support/                     Servers, fixtures, console helpers, the mock and CLI helpers
-│   ├── fixtures/orders.json         Orders the tests own, some with text a reply must not repeat
+│   ├── fixtures/test-orders.json         Orders the tests own, some with text a reply must not repeat
 │   └── tests/                       seed (the untouched demo), main (every browser), special (one demo each)
 ├── scripts/
 │   ├── __init__.py                  Lets the tests import the scripts
