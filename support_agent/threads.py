@@ -489,6 +489,9 @@ class ThreadService:
                     detail="The customer wrote again after the thread was closed.",
                 )
                 session.refresh(thread)
+            # Sent stamps whole seconds, and a reply is stamped to the microsecond. A text that follows a reply within
+            # that second must still sort after it, in the chat and in the history the model reads.
+            stamped = max(received, thread.last_message_at)
             message = Message(
                 id=new_id(),
                 thread_id=thread.id,
@@ -499,11 +502,11 @@ class ThreadService:
                 status="received",
                 inbound_message_id=inbound.message_id,
                 claimed_at=now,
-                created_at=received,
+                created_at=stamped,
                 updated_at=now,
             )
             session.add(message)
-            thread.last_message_at = max(thread.last_message_at, received)
+            thread.last_message_at = stamped
             try:
                 session.commit()
             except IntegrityError:

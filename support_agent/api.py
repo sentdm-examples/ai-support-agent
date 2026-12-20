@@ -101,6 +101,7 @@ def get_session(request: Request, state: State) -> SessionView:
         handoff_after_misses=settings.handoff_after_misses,
         model=state.agent.model.label,
         model_is_language_model=state.agent.model.is_language_model,
+        model_ready=settings.model_ready,
     )
 
 
@@ -232,6 +233,9 @@ def _detail(
         closed_note=mask_text(detail.closed_note) if detail.closed_note else None,
         send_check=send_check_out(detail.send_check, template, state.settings.tz),
         whatsapp_window_closes_at=detail.whatsapp_window_closes_at,
+        whatsapp_window_open=None
+        if detail.whatsapp_window_closes_at is None
+        else detail.whatsapp_window_closes_at > now,
         can_reply=mine,
         reply_note=note,
         you=who.name,

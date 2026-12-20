@@ -14,6 +14,9 @@ This is an example. These are the gaps a reader should know before running it fo
 - Replies are plain text. There is no streaming, no images, no voice notes and no media. A text with media and no words is ignored.
 - A customer who writes in a language the facts do not cover can get a reply in that language, translated by the model. Nothing checks the translation.
 - A refund request is checked for an amount only in the text that holds the refund word, not across several texts.
+- The offline stand in model is a handful of rules and not a language model. The browser tests drive it with prompt injections and order lookup attacks, and they show that the code around a model holds: the lookup is bound to the signed number, the reply check runs and guessing ends at a person. They say nothing about how a real model answers such a text. That is what `scripts/live_model_check.py` is for, and it needs a funded key, so it is not part of the browser tests.
+- A text that Sent refuses with 429 is retried by the flush job every minute, with no `Retry-After` and no backoff, for as long as Sent keeps refusing. A reply can therefore arrive late. A text that nothing has tried for an hour is marked failed.
+- Quiet hours are read in `BUSINESS_TIMEZONE` for every customer. A customer in another zone is held by the shop's clock: with a shop in New York, a reply at 18:30 in Los Angeles is held until 08:00 Eastern, which is 05:00 there. Sent applies its own gate in the recipient's zone as well. The app has no table that maps a number to a zone, so this is not fixed. `tests/test_windows.py` pins the behavior, and the issue is tracked as sentdm-examples/two-way-support-bot#10.
 
 ## About the channels
 

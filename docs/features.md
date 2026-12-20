@@ -195,12 +195,14 @@ A text counts only when it is exactly the word, ignoring case, spacing, punctuat
 
 | Words | Effect |
 | --- | --- |
-| `stop`, `cancel`, `unsubscribe`, `quit`, `end`, `stopall`, `revoke`, `optout`, and `stop all`, `opt out`, `stop` followed by `all`, `please` or `now` | The contact is marked opted out and an `opted_out` event is written. The app sends no reply. Every later send to the contact is refused |
-| `start`, `unstop`, `subscribe` | The flag is cleared and an `opted_in` event is written. The app sends no reply |
-| `yes` | The same as `start`, only for a contact who is opted out. Otherwise it is an ordinary text |
+| `stop`, `cancel`, `unsubscribe`, `quit`, `end` (Sent's own opt out keywords) | The contact is marked opted out and an `opted_out` event is written. The app sends no reply. Every later send to the contact is refused |
+| `stopall`, `revoke`, `optout`, `stop all`, `opt out`, and `stop` followed by `all`, `please` or `now` (the app's own) | The same. Sent does not know these words, so Sent's consent flag for the contact stays as it was, and the app tells Sent nothing |
+| `start`, `unstop`, `subscribe` (Sent's own opt in keywords) | The flag is cleared and an `opted_in` event is written. The app sends no reply |
 | `help`, `info` | The help message goes out, also to an opted out contact, in any thread state and during quiet hours |
 
-Sent can report an opt out too. A webhook event whose name holds `opt_out`, `opted_out`, `optout` or `unsubscribe` sets the flag, and one with `opt_in`, `opted_in`, `optin` or `subscribe` clears it. A send that Sent refuses with an opt out code sets it as well. While a contact is opted out, the assistant stays silent and the console shows an Opted out label.
+`yes` is an ordinary text. It does not clear an opt out, because Sent's keyword list has no such word, and an app that cleared the flag would send texts that Sent then refuses.
+
+Sent can report consent too, and the app follows it. Only two event names change the flag: `contact.opt_out` sets it and `contact.opt_in` clears it. When the payload has an `opt_out` value of true or false, that value decides, and the app logs the event name when the name and the value disagree. Every other event name, such as `contact.help`, `contact.custom_keyword` or a name that only looks similar, changes nothing. A send that Sent refuses with an opt out code sets the flag as well. While a contact is opted out, the assistant stays silent and the console shows an Opted out label.
 
 ## Limits and caps
 
@@ -256,7 +258,7 @@ The app removes rows with no further use: webhook claims after a day, rate count
 | `taken`, `released`, `closed`, `reopened` | A person took, handed back or closed the thread, or the customer reopened it |
 | `opted_out`, `opted_in` | The opt flag changed, with the source: customer, sent or system |
 | `held`, `held_cancelled` | A text waits for quiet hours to end, or was dropped before it went out |
-| `send_refused`, `send_failed`, `send_unconfirmed`, `retry_cancelled` | A rule or a limit refused a send, Sent refused it, Sent did not confirm it, or a retry was stopped because the rules no longer allow it |
+| `send_refused`, `send_delayed`, `send_failed`, `send_unconfirmed`, `retry_cancelled` | A rule or a limit refused a send, Sent answered 429 and the text will be tried again, Sent refused it, Sent did not confirm it, or a retry was stopped because the rules no longer allow it |
 | `delivery_failed` | A status of failed, blocked, filtered, undelivered or expired arrived |
 | `inbound_dropped`, `country_blocked` | The hourly inbound cap or the country list stopped the assistant |
 

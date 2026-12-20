@@ -483,3 +483,20 @@ def test_an_older_message_arriving_late_does_not_move_the_thread_to_its_account(
     env.inbound("new", account_id="acct_new")
     env.inbound("old", account_id="acct_old", at=env.clock() - timedelta(hours=2))
     assert env.thread().sent_account_id == "acct_new"
+
+
+def test_a_text_stamped_in_the_second_of_the_last_reply_stays_after_it(env: Env) -> None:
+    """Sent stamps whole seconds and the app stamps a reply to the microsecond, so a quick customer was shown first."""
+    env.clock.advance(milliseconds=500)
+    second = env.clock().replace(microsecond=0)
+    env.inbound("HELP", at=second)
+    reply_at = env.clock()
+    env.clock.advance(milliseconds=200)
+    env.inbound("what are your hours", at=second)
+    thread = env.thread()
+    detail = env.state.threads.detail(thread.id)
+    assert [m.direction for m in detail.messages] == ["in", "out", "in", "out"]
+    assert detail.messages[2].created_at >= detail.messages[1].created_at >= reply_at
+    second_text = detail.messages[2]
+    turns = env.state.threads.recent_turns(thread.id, second_text.id, 6)
+    assert [role for role, _ in turns] == ["user", "assistant"]

@@ -126,7 +126,7 @@ Not for answering customers. The MCP server is used on the staff side, see [mcp.
 
 **What if Sent does not confirm a send?**
 
-After a timeout or a server error the message is stored as `unconfirmed`. The flush job retries it under the same idempotency key, so Sent drops a duplicate, after checking the rules again. The job stops retrying after an hour.
+After a timeout or a server error the message is stored as `unconfirmed`. The flush job retries it under the same idempotency key, so Sent drops a duplicate, after checking the rules again. A 429 from Sent means nothing was accepted, so an assistant reply and a held text that a person wrote are kept as `pending` and sent again by the next flush, under the same key. A text that nothing has tried for an hour ends as `failed`, with a `send_failed` event on the thread, so no message stays unconfirmed for ever. A reply that a person sends from the console and that meets a 429 fails at once, so the person sees it and decides.
 
 **Why does the app need a webhook, and does it poll?**
 

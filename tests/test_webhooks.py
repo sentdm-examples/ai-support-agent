@@ -211,10 +211,7 @@ def test_an_unknown_event_is_acknowledged(env: Env) -> None:
     assert json_body(response)["result"] == "ignored"
 
 
-@pytest.mark.parametrize(
-    ("event", "expected"),
-    [("contact.opted_out", True), ("contact.unsubscribed", True), ("contact.opted_in", False)],
-)
+@pytest.mark.parametrize(("event", "expected"), [("contact.opt_out", True), ("contact.opt_in", False)])
 def test_opt_events_from_sent_set_the_flag_for_the_number(env: Env, event: str, expected: bool) -> None:
     client = client_for(env)
     env.open_thread(PHONE_B)
@@ -225,9 +222,50 @@ def test_opt_events_from_sent_set_the_flag_for_the_number(env: Env, event: str, 
     assert env.contact(PHONE_B).opted_out is expected
 
 
+@pytest.mark.parametrize(
+    "event",
+    [
+        "contact.opted_out",
+        "contact.unsubscribed",
+        "contact.opted_in",
+        "contact.optin",
+        "templates.subscribed",
+        "templates.unsubscribe_review",
+        "message.opt_out",
+        "contact.opt_out.review",
+    ],
+)
+def test_a_name_that_sent_does_not_document_changes_no_consent(env: Env, event: str) -> None:
+    env.open_thread(PHONE_B)
+    response = post_event(client_for(env), env, {"event": event, "payload": {"phone_number": PHONE_B, "opt_out": True}})
+    assert json_body(response)["result"] == "ignored"
+    assert env.contact(PHONE_B).opted_out is False
+
+
+@pytest.mark.parametrize(
+    ("event", "flag", "expected"),
+    [("contact.opt_out", False, False), ("contact.opt_in", True, True), ("contact.opt_out", True, True)],
+)
+def test_the_opt_out_flag_of_the_payload_wins_over_the_event_name(
+    env: Env, caplog: pytest.LogCaptureFixture, event: str, flag: bool, expected: bool
+) -> None:
+    env.open_thread(PHONE_B)
+    if not expected:
+        env.state.threads.set_opted_out(env.contact(PHONE_B).id, True, source="customer")
+    with caplog.at_level(logging.WARNING):
+        response = post_event(
+            client_for(env), env, {"event": event, "payload": {"phone_number": PHONE_B, "opt_out": flag}}
+        )
+    assert json_body(response)["result"] == ("opted_out" if expected else "opted_in")
+    assert env.contact(PHONE_B).opted_out is expected
+    disagree = (event == "contact.opt_out") != flag
+    assert ("disagrees" in caplog.text) is disagree
+    assert PHONE_B not in caplog.text
+
+
 def test_an_opt_out_from_sent_creates_the_contact_so_the_first_text_is_refused(env: Env) -> None:
     client = client_for(env)
-    post_event(client, env, {"event": "contact.opted_out", "payload": {"phone_number": PHONE_B}})
+    post_event(client, env, {"event": "contact.opt_out", "payload": {"phone_number": PHONE_B}})
     assert env.state.threads.contact_by_phone(PHONE_B) is not None
     receive(client, env, "What are your hours?", PHONE_B)
     assert env.messenger.texts == []
@@ -371,7 +409,7 @@ def test_bodies_and_numbers_never_reach_the_logs(env: Env, caplog: pytest.LogCap
     client = client_for(env)
     with caplog.at_level(logging.DEBUG):
         receive(client, env, "my secret question about order zebra", PHONE)
-        post_event(client, env, {"event": "contact.opted_out", "payload": {"phone_number": PHONE_B}})
+        post_event(client, env, {"event": "contact.opt_out", "payload": {"phone_number": PHONE_B}})
         raw_post(client, env.settings.webhook_secret, b"not json", at=int(env.clock().timestamp()))
     assert "zebra" not in caplog.text
     assert PHONE not in caplog.text

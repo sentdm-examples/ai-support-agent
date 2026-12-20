@@ -16,9 +16,11 @@ from typing import Any, Literal
 import yaml
 from pydantic import BaseModel, ConfigDict, Field, ValidationError, field_validator
 
-# Words Sent and the carriers handle. A customer text that is exactly one of these never reaches the model.
+# Sent's own keywords are STOP, CANCEL, UNSUBSCRIBE, QUIT, END (opt out), START, UNSTOP, SUBSCRIBE (opt in), HELP and
+# INFO. Sent does not know stopall, revoke, optout, `stop all` and `opt out`, so the app handles them alone. A text that
+# is exactly one of these never reaches the model. `yes` is not one, because Sent does not treat it as a keyword.
 OPT_OUT_WORDS = frozenset({"stop", "cancel", "unsubscribe", "quit", "end", "stopall", "revoke", "optout"})
-OPT_IN_WORDS = frozenset({"start", "unstop", "subscribe", "yes"})
+OPT_IN_WORDS = frozenset({"start", "unstop", "subscribe"})
 HELP_WORDS = frozenset({"help", "info"})
 COMPLIANCE_WORDS = OPT_OUT_WORDS | OPT_IN_WORDS | HELP_WORDS | {"opt out", "stop all"}
 

@@ -372,6 +372,18 @@ def test_a_whatsapp_reply_after_the_window_is_refused_and_the_template_goes_inst
     assert len(env.messenger.templates) == 1
 
 
+def test_the_thread_says_by_the_apps_clock_whether_the_whatsapp_window_is_open(env: Env) -> None:
+    """The console must not compare the window with the browser's own clock, which may be wrong."""
+    env.with_person(PHONE, DANA, channel="whatsapp")
+    client = staff_client(env, "Dana")
+    assert client.get(thread_url(env)).json()["whatsapp_window_open"] is True
+    env.clock.advance(hours=25)
+    client = staff_client(env, "Dana")
+    assert client.get(thread_url(env)).json()["whatsapp_window_open"] is False
+    env.with_person(PHONE_B, DANA)
+    assert client.get(thread_url(env, PHONE_B)).json()["whatsapp_window_open"] is None
+
+
 def test_the_follow_up_template_needs_the_thread_too(env: Env) -> None:
     env.open_thread(PHONE, "whatsapp")
     response = staff_client(env).post(thread_url(env, action="follow-up"))
@@ -505,3 +517,13 @@ def test_the_session_names_the_model_and_says_when_it_is_not_a_language_model(ma
     real = client_for(make_env(model=silent())).get("/api/session").json()
     assert real["model"] == "fake/answering"
     assert real["model_is_language_model"] is True
+    assert real["model_ready"] is True
+
+
+def test_the_session_says_when_a_language_model_has_no_key(make_env: Make) -> None:
+    keyless = client_for(make_env(llm_provider="anthropic", llm_api_key="")).get("/api/session").json()
+    assert keyless["model"] == "anthropic (no key set)"
+    assert keyless["model_is_language_model"] is True
+    assert keyless["model_ready"] is False
+    keyed = client_for(make_env(llm_provider="anthropic", llm_api_key="test-key")).get("/api/session").json()
+    assert keyed["model_ready"] is True

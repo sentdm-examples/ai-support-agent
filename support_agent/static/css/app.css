@@ -15,8 +15,8 @@
   --line-strong: #dedcdc;
   --accent: #266df0;
   --accent-soft: #266df014;
-  --good: #1a7f37;
-  --warn: #b45309;
+  --good: #17702f;
+  --warn: #9a4507;
   --bad: #c70012;
   --bubble-customer: #f1efee;
   --bubble-bot: #e8f0fe;
@@ -163,7 +163,7 @@ h2 { font-size: 17px; font-weight: 500; letter-spacing: -0.015em; }
 .tabs button { padding: 6px 14px; white-space: nowrap; border-radius: 999px; color: var(--muted); font-size: 13px; font-weight: 500; transition: background 0.2s, color 0.2s; }
 .tabs button:hover { color: var(--fg); }
 .tabs button[aria-selected="true"] { background: var(--fg); color: #fdfcfc; }
-.tabs .count { margin-left: 6px; font: 500 11px/1 var(--mono); opacity: 0.75; }
+.tabs .count { margin-left: 6px; font: 500 11px/1 var(--mono); }
 
 /* Thread list */
 .list { display: grid; margin: 0; padding: 0; list-style: none; }

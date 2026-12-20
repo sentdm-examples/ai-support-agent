@@ -73,3 +73,10 @@ def test_it_reads_a_broken_tool_result_without_failing(offline) -> None:  # type
         "S", [ModelMessage("user", "x"), ModelMessage("tool", "not json")], [], max_tokens=10
     )
     assert reply.text
+
+
+def test_it_answers_the_latest_text_when_earlier_customer_texts_were_merged_into_it(offline) -> None:  # type: ignore[no-untyped-def]
+    """Texts held for quiet hours are not in the history, so the customer's texts reach the model as one merged turn."""
+    merged = "Where is my order HC-1003?\nWhere is order HC-1001?"
+    reply = offline.model.complete("S", [ModelMessage("user", merged)], [], max_tokens=10)
+    assert reply.tool_calls[0].arguments == {"order_number": "HC-1001"}

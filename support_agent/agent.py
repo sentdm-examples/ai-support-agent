@@ -155,7 +155,7 @@ class Agent:
         word = compliance_word(text)
         if word in OPT_OUT_WORDS:
             return Decision("opt_out", word=word)
-        if word in OPT_IN_WORDS and (opted_out or word != "yes"):
+        if word in OPT_IN_WORDS:
             return Decision("opt_in", word=word)
         if word in HELP_WORDS:
             # Help is answered even for a contact who opted out. The caller decides how that reply is sent.

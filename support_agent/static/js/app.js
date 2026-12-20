@@ -7,7 +7,7 @@ import * as readiness from './readiness.js';
 import * as thread from './thread.js';
 
 /**
- * @typedef {{ required: boolean, signed_in: boolean, staff: string | null, default_staff: string, business_name: string, timezone: string, sandbox: boolean, max_message_chars: number, handoff_after_misses: number, model: string, model_is_language_model: boolean }} Session
+ * @typedef {{ required: boolean, signed_in: boolean, staff: string | null, default_staff: string, business_name: string, timezone: string, sandbox: boolean, max_message_chars: number, handoff_after_misses: number, model: string, model_is_language_model: boolean, model_ready: boolean }} Session
  * @typedef {{ session: Session, focusHeading: () => void }} Context
  * @typedef {{ mount: (root: HTMLElement, params: { arg: string }, ctx: Context) => () => void }} View
  */
@@ -63,8 +63,10 @@ async function start() {
   mode.title = session.sandbox ? 'Sandbox mode. Nothing is delivered to a phone.' : 'Live mode. Texts reach real phones.';
   const model = $('#model');
   model.textContent = session.model_is_language_model ? session.model : 'Offline stand in';
-  model.className = `mode ${session.model_is_language_model ? 'live' : 'sandbox'}`;
-  model.title = session.model_is_language_model ? `The language model that answers: ${session.model}.` : 'A rule based stand in answers. It is not a language model.';
+  model.className = `mode ${session.model_is_language_model && session.model_ready ? 'live' : 'sandbox'}`;
+  if (!session.model_is_language_model) model.title = 'A rule based stand in answers. It is not a language model.';
+  else if (!session.model_ready) model.title = 'No model key is set, so every customer text goes to a person.';
+  else model.title = `The language model that answers: ${session.model}.`;
   $('#staff').textContent = session.staff ? `Signed in as ${session.staff}` : '';
 
   if (session.required) {

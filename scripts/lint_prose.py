@@ -17,6 +17,8 @@ SKIP_DIRS = {
     ".mypy_cache",
     ".ruff_cache",
     ".pytest_cache",
+    "playwright-report",
+    "test-results",
 }
 SUFFIXES = {".md", ".html", ".js", ".py", ".toml", ".yml", ".yaml", ".css", ".txt"}
 

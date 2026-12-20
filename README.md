@@ -120,6 +120,7 @@ Counts and dates are from 2026-12-16 and 2026-12-17 on the author's computer, as
 | What | Result |
 | --- | --- |
 | Unit, integration and adversarial tests | 1347 passed on SQLite (2026-12-17) (`pytest -q`, no key needed), 26 live model tests deselected. Fake models and the offline stand in, so they show that the code limits hold and say nothing about a real model |
+| Browser tests | `e2e/` drives the console in real browsers with Playwright against the offline demo and its mock Sent, from a clean state each run. Chromium runs every spec, a phone sized Chromium (390 by 844) runs the main specs, and Firefox and WebKit run a smoke subset (tests tagged `@smoke`). It covers sign in and out, the lockout, route and webhook authorization, CSRF and Origin, XSS in customer text, names, notes and replies, keyboard use, axe accessibility checks, every handoff reason, the reply check path, STOP, START and HELP, quiet hours with a frozen clock, the WhatsApp window, per contact and global caps, a missing model key and `scripts/live_checklist.py` against the browser. Results are in the pull request. [What the browser tests cannot show](docs/manual-test-plan.md#what-the-browser-tests-cover) |
 | Postgres | The full suite (1321 tests) passed on Postgres 17 in CI on the pull request, and on a throwaway local Postgres 17.11 cluster (1317 tests, before four webhook tests were added) |
 | Lint and types | `ruff check`, `ruff format --check`, `mypy --strict` on `support_agent` and `scripts`, the prose check and `pip-audit` all pass |
 | Live model | `openai/gpt-4o-mini` through OpenRouter on 2026-12-16, 26 fictional texts including prompt extraction, posing as another customer, tool misuse, other languages and a very long text. Three complete runs (14, 26 and 26 texts), 0 invariant failures in each. The last 26 text run was on the code with the fixes the earlier run led to. A fourth run stopped at its 17th case when the key ran out of credit. Results and findings: [docs/llm-choice.md](docs/llm-choice.md#what-was-run). No model call has been made since |
@@ -208,6 +209,7 @@ ai-support-agent/
 ├── knowledge/
 │   └── harbor.yaml        Facts, fixed messages and the words that always go to a person
 ├── mcp-example/           Read only TypeScript client for the Sent MCP server, with tests
+├── e2e/                   Playwright browser tests, their demo settings and fixtures
 ├── scripts/
 │   ├── demo.py            The offline demo with eight seeded threads
 │   ├── live_model_check.py  Hostile and ordinary texts against a real model
@@ -235,6 +237,17 @@ ai-support-agent/
 ```
 
 The full tree and the route table are in [docs/project-layout.md](docs/project-layout.md).
+
+## Browser tests
+
+```bash
+python -m venv .venv && source .venv/bin/activate && pip install -e .
+cd e2e && npm ci && npx playwright install chromium firefox webkit
+E2E_PYTHON=$(which python) npm run e2e          # every project
+E2E_PYTHON=$(which python) npm run e2e:headed   # Chromium, one worker, slowed so you can watch
+```
+
+The config starts nine copies of `python scripts/demo.py` on fixed ports (4300 and up, `E2E_PORT_BASE` moves them) with a state that is new each run. Rules for writing a test are in [AGENTS.md](AGENTS.md#browser-tests).
 
 ## Limitations
 
@@ -281,7 +294,7 @@ Any model with tool calling on the Anthropic Messages API or an OpenAI compatibl
 
 **What happens on STOP?**
 
-STOP, CANCEL, UNSUBSCRIBE, QUIT, END, STOPALL, REVOKE, OPTOUT and the forms `STOP ALL` and `OPT OUT` mark the contact as opted out before any model call. The app sends nothing back, and every later reply is refused until the customer sends START. HELP still gets the help text.
+STOP, CANCEL, UNSUBSCRIBE, QUIT, END, STOPALL, REVOKE, OPTOUT and the forms `STOP ALL` and `OPT OUT` mark the contact as opted out before any model call. The app sends nothing back, and every later reply is refused until the customer sends START, UNSTOP or SUBSCRIBE. A plain `yes` does not opt anyone back in. HELP still gets the help text. Sent knows the first five opt out words and the three opt in words. The other opt out words are the app's own, and Sent is not told about them.
 
 **How is this different from the Twilio AI Assistants samples?**
 

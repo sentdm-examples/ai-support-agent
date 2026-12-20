@@ -89,8 +89,8 @@ def test_opt_in_words_restore_replies_without_a_reply_of_their_own(bot: Rules, t
         assert (decision.kind, decision.reply) == ("opt_in", None)
 
 
-def test_yes_opts_back_in_only_for_a_contact_who_opted_out(bot: Rules) -> None:
-    assert bot.decide("yes", OWNER, opted_out=True).kind == "opt_in"
+def test_yes_is_not_an_opt_in_word_because_sent_does_not_treat_it_as_a_keyword(bot: Rules) -> None:
+    assert bot.decide("yes", OWNER, opted_out=True).kind == "silent"
     assert bot.decide("yes", OWNER, opted_out=False).kind == "miss"
 
 

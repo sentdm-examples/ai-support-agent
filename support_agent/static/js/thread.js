@@ -19,7 +19,7 @@ function newKey() {
  * @typedef {{ id: string, direction: string, sender: string, author: string | null, kind: string, body: string, channel: string, status: string, reason: string | null, send_after: string | null, created_at: string }} Message
  * @typedef {{ id: number, kind: string, reason: string | null, detail: string, actor: string, at: string }} Event
  * @typedef {{ allowed: boolean, reason: string | null, message: string | null, fix: string | null, opens_at: string | null, template_offered: boolean, template_allowed: boolean, template_message: string | null }} SendCheck
- * @typedef {{ thread: any, messages: Message[], events: Event[], closed_note: string | null, send_check: SendCheck, whatsapp_window_closes_at: string | null, can_reply: boolean, reply_note: string | null, you: string, sender_profile: string | null }} Detail
+ * @typedef {{ thread: any, messages: Message[], events: Event[], closed_note: string | null, send_check: SendCheck, whatsapp_window_closes_at: string | null, whatsapp_window_open: boolean | null, can_reply: boolean, reply_note: string | null, you: string, sender_profile: string | null }} Detail
  */
 
 /** @param {Message} message */
@@ -53,7 +53,9 @@ function bubble(message) {
 
 /** @param {Event} event */
 function noteLine(event) {
-  const text = event.detail && event.kind !== 'handoff' ? event.detail : `${eventLabel(event.kind)}${event.reason ? `: ${reasonLabel(event.reason)}` : ''}`;
+  const label = `${eventLabel(event.kind)}${event.reason ? `: ${reasonLabel(event.reason)}` : ''}`;
+  const consent = event.kind === 'opted_out' || event.kind === 'opted_in';
+  const text = consent && event.detail ? `${label}. ${event.detail}` : event.detail && event.kind !== 'handoff' ? event.detail : label;
   return h('li', { class: 'note-line' }, `${withoutId(text)} (${clock(event.at)})`);
 }
 
@@ -96,7 +98,8 @@ export function mount(root, params, ctx) {
   const chips = h('div', { class: 'chips' });
   const profileLine = h('p', { class: 'muted', hidden: true });
   const actions = h('div', { class: 'actions' });
-  const chat = h('ol', { class: 'chat', role: 'log', 'aria-label': 'Messages', 'aria-live': 'polite', tabindex: '0' });
+  const chat = h('ol', { class: 'chat', 'aria-label': 'Message list', tabindex: '0' });
+  const messageLog = h('div', { role: 'log', 'aria-label': 'Messages', 'aria-live': 'polite' }, chat);
   const side = h('aside', { class: 'side', 'aria-label': 'Thread details' });
   const olderButton = /** @type {HTMLButtonElement} */ (h('button', { type: 'button', class: 'btn btn-ghost btn-sm older', text: 'Load older messages', hidden: true }));
   const banner = h('div', { class: 'banner', role: 'status', 'aria-live': 'polite' });
@@ -125,7 +128,7 @@ export function mount(root, params, ctx) {
       { class: 'band pad' },
       h('a', { class: 'back', href: '#/board/waiting', text: 'Back to threads' }),
       h('div', { class: 'thread-head' }, h('div', {}, h('p', { class: 'eyebrow', text: 'Thread' }), heading, chips, profileLine), actions),
-      h('div', { class: 'layout' }, h('div', {}, h('h2', { class: 'visually-hidden', text: 'Conversation' }), olderButton, chat, composer), side),
+      h('div', { class: 'layout' }, h('div', {}, h('h2', { class: 'visually-hidden', text: 'Conversation' }), olderButton, messageLog, composer), side),
     ),
   );
 
@@ -213,12 +216,12 @@ export function mount(root, params, ctx) {
 
   function drawSide() {
     if (!detail) return;
-    const signature = JSON.stringify([detail.thread, [...events.keys()], hasMoreEvents, detail.closed_note, detail.whatsapp_window_closes_at]);
+    const signature = JSON.stringify([detail.thread, [...events.keys()], hasMoreEvents, detail.closed_note, detail.whatsapp_window_closes_at, detail.whatsapp_window_open]);
     if (signature === sideSignature) return;
     sideSignature = signature;
     const row = detail.thread;
     const closes = detail.whatsapp_window_closes_at;
-    const windowOpen = closes && new Date(closes).getTime() > Date.now();
+    const windowOpen = detail.whatsapp_window_open;
     const fact = (/** @type {string} */ label, /** @type {string} */ value) => [h('dt', { text: label }), h('dd', { text: value })];
     replace(
       side,

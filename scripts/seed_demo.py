@@ -14,6 +14,7 @@ from collections.abc import Iterator
 from contextlib import contextmanager
 from dataclasses import dataclass
 from datetime import UTC, datetime, timedelta
+from typing import Any
 
 from sqlalchemy import select
 
@@ -39,22 +40,43 @@ CASEY = "+14155550110"
 
 
 class DemoClock:
-    """Real time plus an offset. The app calls it for datetimes, the mock calls `seconds` for a timestamp."""
+    """Real time plus an offset. The app calls it for datetimes, the mock calls `seconds` for a timestamp.
+
+    `freeze` stops it at one instant, and `advance` then moves it by hand, for a browser test of quiet hours.
+    """
 
     def __init__(self) -> None:
         self.offset = timedelta(0)
+        self.frozen: datetime | None = None
 
     def __call__(self) -> datetime:
-        return datetime.now(UTC) + self.offset
+        return (self.frozen or datetime.now(UTC)) + self.offset
 
     def seconds(self) -> float:
         return self().timestamp()
+
+    def freeze(self, moment: datetime) -> None:
+        if moment.tzinfo is None:
+            raise ValueError("The clock needs a time zone, for example 2026-12-15T03:00:00Z.")
+        self.frozen = moment.astimezone(UTC)
+
+    def control(self, payload: dict[str, Any]) -> dict[str, Any]:
+        """`{"set": "<ISO time>"}` freezes the clock there, `{"advance_seconds": n}` moves it. Returns the time now."""
+        if isinstance(payload.get("set"), str):
+            self.freeze(datetime.fromisoformat(payload["set"].replace("Z", "+00:00")))
+        delta = payload.get("advance_seconds")
+        if isinstance(delta, int | float) and not isinstance(delta, bool):
+            if self.frozen is None:
+                self.offset += timedelta(seconds=delta)
+            else:
+                self.frozen += timedelta(seconds=delta)
+        return {"now": self().isoformat()}
 
     @contextmanager
     def ago(self, **delta: float) -> Iterator[None]:
         """Run a block as if it were `delta` earlier than now."""
         before = self.offset
-        self.offset = -timedelta(**delta)
+        self.offset = before - timedelta(**delta)
         try:
             yield
         finally:

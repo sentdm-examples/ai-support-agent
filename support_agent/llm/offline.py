@@ -94,7 +94,8 @@ class OfflineModel:
         last = messages[-1]
         if last.role == "tool":
             return ModelReply(self._after_order(last.content))
-        text = last.content
+        # Customer texts that follow each other reach the model as one turn, a text a line. The newest is the question.
+        text = last.content.rsplit("\n", 1)[-1]
         match = self._order.search(text)
         if match:
             number = f"{self._prefix}-{match.group(1)}"

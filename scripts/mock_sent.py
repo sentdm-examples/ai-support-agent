@@ -57,8 +57,9 @@ ACCOUNT_ID = "acct_mock_1"
 BUSINESS_NUMBER = "+14155550100"
 WHATSAPP_WINDOW_SECONDS = 24 * 3600
 TEMPLATE_WINDOW_SECONDS = 7 * 24 * 3600
-OPT_OUT_WORDS = frozenset({"STOP", "STOPALL", "UNSUBSCRIBE", "CANCEL", "END", "QUIT"})
-OPT_IN_WORDS = frozenset({"START", "UNSTOP", "YES"})
+# Sent's default keywords. The app also has opt outs of its own (stopall, revoke, optout), which the mock does not know.
+OPT_OUT_WORDS = frozenset({"STOP", "UNSUBSCRIBE", "CANCEL", "END", "QUIT"})
+OPT_IN_WORDS = frozenset({"START", "UNSTOP", "SUBSCRIBE"})
 E164 = re.compile(r"^\+[1-9]\d{7,14}$")
 PLACEHOLDER = re.compile(r"\{\{\s*([A-Za-z0-9_]+)(?::([A-Za-z]+))?\s*\}\}")
 CHANNELS = frozenset({"sms", "whatsapp", "rcs", "mms", "sent"})
@@ -339,6 +340,7 @@ class MockSent:
         delivered_after: float = 3.0,
         review: Callable[[MockTemplate], str] | None = None,
         derive_template_names: bool = False,
+        clock_control: Callable[[Json], Json] | None = None,
     ) -> None:
         self.api_key = api_key
         self.account_name = account_name
@@ -349,6 +351,8 @@ class MockSent:
         self.review = review
         #: Mimics Sent deriving a template's display name from its content, so the name is set by a later update.
         self.derive_template_names = derive_template_names
+        #: Lets a person or a browser test set or move the clock of the demo through `POST /_mock/clock`.
+        self.clock_control = clock_control
 
         self.business_number = BUSINESS_NUMBER
         self.whatsapp_number: str | None = "+14155550101"
@@ -725,6 +729,8 @@ class MockSent:
                 str(payload.get("from", "")), str(payload.get("text", "")), str(payload.get("channel", "sms"))
             )
             return ok({"deliveries": [{"url": d.url, "status": d.status} for d in request.deliveries]})
+        if method == "POST" and path == "/_mock/clock" and self.clock_control is not None:
+            return ok(self.clock_control(payload))
         if method == "GET" and path == "/_mock/messages":
             with self._lock:
                 return ok([self._message_json(m, masked=True) for m in self.messages])

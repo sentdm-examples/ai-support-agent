@@ -130,6 +130,7 @@ const EVENTS = {
   send_refused: 'Send refused',
   send_failed: 'Send failed',
   send_unconfirmed: 'Send not confirmed',
+  send_delayed: 'Send delayed',
   delivery_failed: 'Delivery failed',
   inbound_dropped: 'Customer text dropped',
   country_blocked: 'Customer text blocked by country',

@@ -52,7 +52,8 @@ async function start() {
     }
     $('#business').textContent = session.business_name;
     document.title = `${session.business_name} support sign in`;
-    nameField.value = session.default_staff;
+    // A person may have started typing before the session answered. Keep what they typed.
+    if (!nameField.value) nameField.value = session.default_staff;
   } catch {
     // The form still works. The business name stays as written in the page.
   }

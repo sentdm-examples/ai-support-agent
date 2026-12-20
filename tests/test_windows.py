@@ -235,3 +235,17 @@ def test_a_template_to_an_unknown_channel_needs_no_window_but_respects_quiet_hou
     stale = contact(last_inbound_at=utc("2026-12-01T00:00:00"))
     assert can_send_template("unknown", stale, utc("2026-12-14T15:00:00"), config).allowed is True
     assert can_send_template("unknown", stale, utc("2026-12-14T03:00:00"), config).reason == "quiet_hours"
+
+
+def test_quiet_hours_are_read_in_the_shop_time_zone_for_every_contact() -> None:
+    """A known limit, see docs/limitations.md: a customer in Los Angeles is held by the Eastern clock of the shop.
+
+    At 18:30 in Los Angeles it is 21:30 in New York. The app holds the text until 08:00 Eastern, which is 05:00 in Los
+    Angeles. Sent applies its own gate by the recipient's zone. If the app learns the recipient's zone, this test
+    changes on purpose.
+    """
+    los_angeles = Contact(
+        phone="+14155550101", opted_out=False, last_inbound_at=utc("2026-12-16T02:00:00"), channel="sms"
+    )
+    check = can_send_free_text("sms", los_angeles, utc("2026-12-16T02:30:00"), settings())
+    assert (check.allowed, check.reason, check.opens_at) == (False, "quiet_hours", utc("2026-12-16T13:00:00"))

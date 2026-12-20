@@ -283,13 +283,15 @@ def test_a_stop_while_a_person_holds_the_thread_blocks_their_reply_until_start(e
     assert env.state.outbound.reply_as_person(thread_id, "Dana", "Welcome back.").status == "sent"
 
 
-def test_yes_is_ordinary_text_unless_the_contact_opted_out(make_env: Make) -> None:
+def test_yes_is_ordinary_text_and_does_not_clear_an_opt_out(make_env: Make) -> None:
     env = make_env(model=silent())
     result = env.inbound("yes")
     assert result.action == "replied"
     assert env.messenger.bodies == [env.state.agent.message("fallback")]
     env.inbound("STOP")
-    assert env.inbound("yes").action == "opted_in"
+    assert env.inbound("yes").action == "ignored"
+    assert env.contact().opted_out is True
+    assert env.inbound("START").action == "opted_in"
     assert env.contact().opted_out is False
 
 

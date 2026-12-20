@@ -555,6 +555,19 @@ class OutboundService:
                     detail="Sent did not confirm the text.",
                     actor=row.author or row.sender,
                 )
+            elif kind == "rate_limit" and (row.sender != "person" or row.send_after is not None):
+                # Sent answered 429, so it accepted nothing and the same key is safe to send again. Nobody is watching
+                # this text (an assistant reply, or a person's text that was held), so the next flush retries it.
+                if row.reason is None:
+                    self.threads.add_event(
+                        session,
+                        row.thread_id,
+                        "send_delayed",
+                        reason=reason,
+                        detail="Sent is rate limiting requests. The text is sent again shortly.",
+                        actor="system",
+                    )
+                row.status, row.reason, row.updated_at = "pending", detail, now
             else:
                 # A definite refusal: nothing was sent. The key is retired and a retry gets a fresh one.
                 row.status, row.reason, row.updated_at = "failed", detail, now
@@ -603,6 +616,18 @@ class OutboundService:
                     .limit(limit)
                 )
             )
+            expired = list(
+                session.scalars(
+                    select(Message.id)
+                    .where(
+                        Message.direction == "out",
+                        Message.status.in_(["unconfirmed", "pending"]),
+                        Message.updated_at <= now - UNCONFIRMED_MAX_AGE,
+                    )
+                    .order_by(Message.updated_at, Message.id)
+                    .limit(limit)
+                )
+            )
         for message_id in due:
             outcome = self._release_held(message_id)
             sent, cancelled, held_again, failed = (
@@ -611,12 +636,35 @@ class OutboundService:
                 held_again + (outcome == "held"),
                 failed + (outcome == "failed"),
             )
+        for message_id in expired:
+            failed += self._expire(message_id)
         for message_id in retry:
             result = self._retry(message_id)
             sent = sent + (result.status == "sent")
             failed = failed + (result.status == "failed")
             cancelled = cancelled + (result.status in {"refused", "skipped"})
         return FlushResult(sent, cancelled, held_again, failed)
+
+    def _expire(self, message_id: str) -> int:
+        """Give up on a text that nothing has tried for an hour, so no message stays unconfirmed. Returns 1 if done."""
+        now = self.clock()
+        with self.db.session() as session:
+            row = session.get(Message, message_id)
+            if row is None or row.status not in {"unconfirmed", "pending"}:
+                return 0
+            row.status, row.updated_at = "failed", now
+            row.reason = "Sent never confirmed this text, and nothing tried it again for an hour."
+            row.idempotency_key = f"{row.idempotency_key}:failed:{row.id}"
+            self.threads.add_event(
+                session,
+                row.thread_id,
+                "send_failed",
+                reason="unconfirmed",
+                detail="Sent did not confirm the text and nothing tried it again for an hour, so it is not sent.",
+                actor="system",
+            )
+            session.commit()
+        return 1
 
     def _release_held(self, message_id: str) -> Literal["sent", "cancelled", "held", "failed"]:
         now = self.clock()

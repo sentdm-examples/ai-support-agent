@@ -456,6 +456,65 @@ def test_flush_does_not_resend_a_definite_failure(env: Env) -> None:
     assert len(env.messenger.keys) == 1
 
 
+def test_a_429_on_a_bot_reply_is_retried_by_flush_under_the_same_key(env: Env) -> None:
+    """Sent refused with 429, so nothing was accepted. The reply waits for the next flush and is sent once."""
+    env.messenger.fail_next(MessengerError("rate_limit", "slow down", code="LIMIT_001"))
+    result = env.inbound("what are your hours")
+    assert reply_of(result).status == "failed"
+    assert env.messenger.texts == []
+    assert rows(env)[0].status == "pending"
+    env.clock.advance(seconds=10)
+    assert env.state.outbound.flush().sent == 0  # inside the lease
+    env.clock.advance(seconds=60)
+    assert env.state.outbound.flush().sent == 1
+    assert env.messenger.keys == ["reply:sm_in_1", "reply:sm_in_1"]
+    assert len(env.messenger.texts) == 1
+    assert rows(env)[0].status == "queued"
+    assert env.state.outbound.flush().sent == 0
+
+
+def test_a_held_text_released_while_sent_answers_429_is_sent_once_sent_recovers(env: Env) -> None:
+    env.clock.set(NIGHT)
+    env.inbound("what are your hours")
+    env.clock.set(MORNING)
+    env.messenger.fail_next(MessengerError("rate_limit", "slow down", code="LIMIT_001"))
+    assert env.state.outbound.flush().failed == 1
+    assert env.messenger.texts == []
+    assert rows(env)[0].status == "pending"
+    env.clock.advance(seconds=90)
+    assert env.state.outbound.flush().sent == 1
+    assert len(env.messenger.texts) == 1
+    assert rows(env)[0].status == "queued"
+
+
+def test_a_person_reply_that_meets_a_429_is_not_sent_later_without_the_person(held_thread: Env) -> None:
+    held_thread.messenger.fail_next(MessengerError("rate_limit", "slow down", code="LIMIT_001"))
+    outcome = person(held_thread, key="p1")
+    assert (outcome.status, outcome.retryable) == ("failed", True)
+    held_thread.clock.advance(minutes=10)
+    assert held_thread.state.outbound.flush().sent == 0
+    assert held_thread.messenger.texts == []
+    assert rows(held_thread)[-1].status == "failed"
+
+
+def test_a_text_sent_never_confirmed_for_an_hour_becomes_failed_with_a_timeline_event(env: Env) -> None:
+    env.messenger.fail_next(MessengerError("unavailable", "down", ambiguous=True))
+    env.inbound("what are your hours")
+    assert rows(env)[0].status == "unconfirmed"
+    env.messenger.fail_next(MessengerError("unavailable", "still down", ambiguous=True))
+    env.clock.advance(minutes=2)
+    env.state.outbound.flush()
+    env.clock.advance(hours=2)
+    result = env.state.outbound.flush()
+    assert result.failed == 1
+    (row,) = rows(env)
+    assert row.status == "failed"
+    failed = [event for event in env.events() if event.kind == "send_failed"]
+    assert len(failed) == 1
+    assert "an hour" in failed[0].detail
+    assert env.state.outbound.flush().failed == 0
+
+
 # ---- delivery status -----------------------------------------------------------------------------------------------
 
 

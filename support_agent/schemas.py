@@ -58,6 +58,8 @@ class SessionView(BaseModel):
     handoff_after_misses: int
     model: str
     model_is_language_model: bool
+    #: False when the provider needs a key and none is set, so every customer text goes to a person.
+    model_ready: bool
 
 
 class ThreadRow(BaseModel):
@@ -139,6 +141,8 @@ class ThreadDetailOut(BaseModel):
     closed_note: str | None
     send_check: SendCheckOut
     whatsapp_window_closes_at: datetime | None
+    #: Whether the window is open at the app's own clock. None when the contact is not on WhatsApp.
+    whatsapp_window_open: bool | None = None
     #: True when the signed in staff member holds the thread and may reply.
     can_reply: bool
     #: Why the reply box is off when `can_reply` is false and the thread is not simply closed to this contact.
