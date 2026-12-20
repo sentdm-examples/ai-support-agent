@@ -86,7 +86,7 @@ a:focus-visible, button:focus-visible, input:focus-visible, textarea:focus-visib
 .mode { padding: 3px 11px; border-radius: 999px; font: 500 12px/1.6 var(--mono); }
 .mode.live { background: #1a7f3714; color: var(--good); }
 .mode.sandbox { background: #b4530914; color: var(--warn); }
-.who-am-i { color: var(--muted); font-size: 13px; }
+.who-am-i { color: var(--muted); font-size: 13px; overflow-wrap: anywhere; min-width: 0; }
 
 /* Type */
 .hero { display: grid; grid-template-columns: 1.25fr 1fr; gap: 48px; align-items: end; }
@@ -129,7 +129,7 @@ h2 { font-size: 17px; font-weight: 500; letter-spacing: -0.015em; }
 /* Cards, pills */
 .card { background: var(--card); border: 1px solid var(--line); border-radius: 14px; box-shadow: 0 1px 0 #130f0c08, 0 12px 28px -18px #130f0c26; }
 .card.pad { padding: 22px; }
-.pill { display: inline-flex; align-items: center; gap: 6px; padding: 2px 9px; border: 1px solid var(--line-strong); border-radius: 6px; background: #fff; color: var(--muted); font: 500 11.5px/1.7 var(--mono); white-space: nowrap; }
+.pill { display: inline-flex; align-items: center; gap: 6px; max-width: 100%; padding: 2px 9px; border: 1px solid var(--line-strong); border-radius: 6px; background: #fff; color: var(--muted); font: 500 11.5px/1.7 var(--mono); overflow-wrap: anywhere; }
 .pill::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
 .pill.plain::before { display: none; }
 .pill.good { color: var(--good); border-color: #1a7f3733; background: #1a7f370d; }

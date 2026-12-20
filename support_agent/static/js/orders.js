@@ -14,7 +14,7 @@ import { emptyState } from './parts.js';
  * @returns {() => void}
  */
 export function mount(root, _params, ctx) {
-  const body = h('div', { class: 'card pad table-wrap', 'aria-live': 'polite' }, h('p', { class: 'muted', text: 'Loading orders.' }));
+  const body = h('div', { class: 'card pad table-wrap', role: 'region', 'aria-label': 'Orders table', tabindex: '0', 'aria-live': 'polite' }, h('p', { class: 'muted', text: 'Loading orders.' }));
 
   replace(
     root,

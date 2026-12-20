@@ -139,7 +139,8 @@ test('a WhatsApp window that closed after 24 hours offers the template, and the 
   const login = await page.context().request.post(`${baseURL}/api/login`, { data: { password: PASSWORD, name: 'E2E Tester' } });
   expect(login.ok()).toBe(true);
   await openThread(page, whatsapp, 'bot');
-  await take(page);
+  await page.getByRole('button', { name: 'Take', exact: true }).click();
+  await expect(page.getByText('You took the thread.')).toBeVisible();
   await expect(page.getByText('The WhatsApp 24 hour window is closed, so free text cannot be sent.')).toBeVisible();
   await expect(composer(page)).toBeDisabled();
   await expect(facts(page)).toContainText('Closed since');
