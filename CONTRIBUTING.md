@@ -22,6 +22,7 @@ python scripts/lint_prose.py
 pytest
 pip-audit
 (cd mcp-example && npm install && npm test)
+(cd e2e && npm ci && npx playwright install chromium firefox webkit && E2E_PYTHON=$(which python) npm run e2e)
 ```
 
 `pytest` runs on SQLite with a scripted fake model, so it needs no key. To try the hostile cases on a real model, set `LLM_PROVIDER`, `LLM_API_KEY` and the other `LLM_*` variables in `.env` and run `python scripts/live_model_check.py`, or `RUN_LIVE_MODEL_TESTS=1 pytest -m live`. Each run makes a few dozen model calls that you pay for. To run the same tests on Postgres, start a database and set `TEST_DATABASE_URL`, for example `TEST_DATABASE_URL=postgresql://postgres:postgres@localhost:5432/support_test pytest`. The tests drop and recreate the app tables in that database.

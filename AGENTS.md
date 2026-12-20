@@ -23,11 +23,23 @@ mypy support_agent scripts
 python scripts/lint_prose.py
 pytest
 (cd mcp-example && npm test)
+(cd e2e && npm ci && npx playwright install chromium firefox webkit && E2E_PYTHON=$(which python) npm run e2e)
 ```
 
 A change to the `Dockerfile` needs a real build and a run of `/healthz`, because a checkout with restrictive file modes once produced an image that could not start.
 
 `pytest` uses a scripted fake model and the offline stand in, so it needs no key. `pytest -m live` calls a real model and needs `RUN_LIVE_MODEL_TESTS=1`, `LLM_API_KEY` and the other `LLM_*` variables. Never run it with a key you were not given for that.
+
+## Browser tests
+
+`e2e/` holds the Playwright suite. `playwright.config.ts` starts nine copies of `python scripts/demo.py` (`e2e/support/servers.ts` lists them and their settings: one per browser project, and `quiet`, `caps`, `global`, `nokey` and `lockout` for the specs that need other settings). Each starts empty of state. `tests/seed` reads the seeded demo in order and runs first in each browser, `tests/main` runs in every browser (Firefox and WebKit run only the tests whose title has `@smoke`), and `tests/special` runs in Chromium against the demo that fits it.
+
+- Make your own customers: `world.phone()` gives a number no other test uses, `world.say(phone, text)` posts a signed text through the mock. Never assert a global count outside `tests/seed`.
+- Find things by role, label or text, scoped to the card or list you mean (`row(page, phone)`, `bubbles(page, 'Assistant')`). Never a page wide `div`. Wait for state with `expect`, never with a sleep.
+- Every test fails on a console error. A test that expects a refused request calls `world.allowConsole(/status of 409/)`.
+- A new page or state gets an `expectAccessible(page)` check. It fails on serious or critical axe findings. Fix the page. If an exclusion is truly needed, pass its selector and write the reason beside it.
+- A new demo option goes into `scripts/demo.py` and `e2e/support/servers.ts`. Do not weaken the app for a test.
+- The reports are in `e2e/playwright-report`, and failed tests keep a trace in `e2e/test-results`. Open one with `npx playwright show-trace`.
 
 ## Images
 

@@ -14,3 +14,5 @@ build/
 orders.json
 orders.csv
 node_modules/
+playwright-report/
+test-results/

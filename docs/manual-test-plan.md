@@ -16,6 +16,12 @@ What was already checked, and what was not, is in the README table [What was tes
 | A language model key with credit | Part 2, step 6. No funded key was available to the author, so the model leg is untested through Sent |
 | A second phone number in another country, or a friend there | Part 3, check 4 |
 
+## What the browser tests cover
+
+`cd e2e && npm run e2e` runs the offline demo in Chromium, a 390 by 844 Chromium, Firefox and WebKit (a smoke subset on the last two) and checks the rows of part 1, step 4 and more: sign in, wrong password and lockout, every protected route and the webhook signature, Origin checks, XSS, keyboard use, accessibility, every handoff reason, the reply check path, STOP, START and HELP, quiet hours and their release on a frozen clock, the WhatsApp window and the follow up template, the caps, a missing model key, and `scripts/live_checklist.py` against what the browser shows (7 of 9 with no staff reply, 8 of 9 with one, because the demo has quiet hours off, and 9 of 9 on a demo with quiet hours on). So part 1 no longer needs a person.
+
+What it cannot show is unchanged: part 2 and part 3 below, that is a text reaching a handset, what a carrier does with STOP, a real hold and release on a real sender, WhatsApp on a real number, a real model, Render and Vercel. The offline model is a rule based stand in, so the prompt injection tests show the code around a model and not a model. `scripts/live_model_check.py` stays a manual step that costs money.
+
 ## Part 1. Offline smoke test, 10 minutes, no account, no key, no cost
 
 Nothing leaves your computer. The model is a rule based stand in and the Sent side is a local stand in.
