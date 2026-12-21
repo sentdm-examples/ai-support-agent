@@ -2,7 +2,7 @@
 
 Run the offline smoke test (10 minutes, no account), then the live test with your own Sent account and phone (about 30 minutes, costs money), then the checks that only a person can make. The code and its tests cannot show that a text reached a handset or that a carrier stopped on STOP. This page says which checks those are and how to make them.
 
-What was already checked, and what was not, is in the README table [What was tested](../README.md#what-was-tested). This page does not repeat it. It is the list of what is left. Nothing on it was run on a handset by the author.
+What was already checked, and what was not, is in the README table [What was tested](../README.md#what-was-tested). This page does not repeat it. It is the list of what is left. One handset session was run on 2026-12-21 (see [Part 3](#part-3-what-only-a-person-can-verify) and the README table). Every check below that the session did not reach is still open.
 
 ## What you need
 
@@ -119,6 +119,15 @@ This follows [try-it-live](try-it-live.md), which has every command and the nine
 Where to look when it fails: the thread timeline in the console, `GET /api/threads/{id}` after `POST /api/login`, the app log, and the message list in the Sent dashboard with its error code.
 
 ## Part 3. What only a person can verify
+
+A guided run on 2026-12-21 (Chrome window driven by Playwright, the app on a local machine behind a tunnel, the Sent test account, `SENT_SANDBOX=false`, a local guard that allowed sends to exactly one handset, `openai/gpt-4o-mini`, head `d5cb88d`) used a real Indian mobile handset. 21 checks passed, 5 were not completed and 0 could not be verified. The 5 are not app faults: the harness waited for exact phrases while the person typed variants or sent nothing in time. What it settled for the table below:
+
+- Check 1 (a reply received on a handset): done for SMS. `What are your apening hours` (a typo) got the real model's answer `The Dock Street cafe is open every day from 7am to 4pm`, delivered 3 seconds after the inbound text. The exact phrase check did not match the typo, so it is listed as not matched.
+- Check 2 (STOP and START): done for SMS. STOP produced `contact.opt_out`, an opted out thread, 0 app messages afterwards, `opt_out` true at Sent and Sent's own unsubscribed text. START produced `contact.opt_in`, an opted in thread, `opt_out` false at Sent and Sent's own re-subscribed text. HELP delivered the app's fixed help text and Sent's own HELP text, so the handset received two texts.
+- Check 3 (quiet hours on a real line): the hold is consistent. `Hi my order status` arrived inside the quiet window and Sent shows no reply after it. The release after the window and its delivery were not observed.
+- Check 5 (a staff reply received on a phone): the handoff half is done. `Let me talk to the person` produced the fixed notice, delivered. The reply typed by a person in the console arriving on the handset was not reached.
+- Not completed: the own order `HC-1001` and another number's order `HC-1002` over the handset, the staff reply on the handset, the release of the held reply. Checks 4 and 6 (a handset in another country, WhatsApp) were not run at all.
+- Cost: about 0.063 USD per SMS segment in each direction, inbound included. The run's 12 messages cost 0.819 USD, and the app's HELP reply was 2 segments. Budget for that when you repeat it.
 
 | # | Check | Why code and tests cannot show it | How to do it | Pass when |
 | --- | --- | --- | --- | --- |

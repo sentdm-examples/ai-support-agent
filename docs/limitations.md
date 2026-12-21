@@ -22,8 +22,10 @@ This is an example. These are the gaps a reader should know before running it fo
 ## About the channels
 
 - The 24 hour window, quiet hours, opt outs and the limits are enforced against a stand in for Sent in the tests. No staff reply was sent through a real WhatsApp number from this repository.
-- No real handoff was taken to a handset with this version of the app. The sibling `two-way-support-bot` has dated real runs for the parts that are shared, but this repository does not claim them.
-- Sent's own compliance replies (to START and HELP) are not in the thread.
+- One real handset session was run on 2026-12-21 (a real Indian mobile handset, the Sent test account, `SENT_SANDBOX=false`, `openai/gpt-4o-mini`). It reached a real signed webhook into the app, the real model answering an inbound SMS, the handoff notice, HELP, STOP and START with Sent's own texts and events, and delivery receipts. A staff reply received on a handset, the own order and another number's order over a handset, the release and delivery of a held quiet hours reply, WhatsApp and a handset in another country were not reached, and are open. Five checks of that run were not completed because the harness waited for exact phrases while the person typed variants or sent nothing in time. They are not app faults.
+- A person who texts STOP, HELP or START gets Sent's own text as well as the app's. HELP therefore reaches the handset twice, once from the app and once from Sent.
+- Every SMS costs about 0.063 USD per segment in each direction, and an inbound text is billed too. A longer reply is more than one segment, for example the help text is 2.
+- Sent's own compliance replies (to START, STOP and HELP) are not in the thread. They were seen arriving on the handset on 2026-12-21.
 - Only SMS, WhatsApp and RCS texts as Sent reports them are handled. MMS is treated as SMS.
 
 ## About operations
@@ -38,4 +40,4 @@ This is an example. These are the gaps a reader should know before running it fo
 
 ## What was not tested
 
-No Render or Vercel deploy was made from this repository. No real SMS or WhatsApp message was sent through it and no template was submitted. On 2026-12-17 a webhook was registered on a real Sent account, tested and deleted, and signed texts were posted through ngrok with `SENT_SANDBOX=true`, which delivers nothing. The Docker image was built and run on the author's computer with the offline model and no Sent key, so its replies were stored and not delivered. [going-live.md](going-live.md#what-has-been-verified) lists what ran, with dates.
+No Render or Vercel deploy was made from this repository. No real WhatsApp message was sent through it and no template was submitted. Real SMS texts were exchanged with one handset on 2026-12-21, see the list above. On 2026-12-17 a webhook was registered on a real Sent account, tested and deleted, and signed texts were posted through ngrok with `SENT_SANDBOX=true`, which delivers nothing. The Docker image was built and run on the author's computer with the offline model and no Sent key, so its replies were stored and not delivered. [going-live.md](going-live.md#what-has-been-verified) lists what ran, with dates.

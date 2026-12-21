@@ -116,16 +116,26 @@ Dated 2026-12-17, a dry run with a real Sent account and a real ngrok address, w
 - Signed inbound texts posted through the tunnel were answered, and Sent accepted each reply in sandbox mode. The language model was not live in that run, because its key had no credit.
 - The run found and fixed three faults: `simulate` carried an invented account id that a real Sent refuses, `doctor` counted another project's webhook as this app's, and `webhook test` could test another project's webhook.
 
+Dated 2026-12-21, a guided run with a real Indian mobile handset, in a Chrome window driven by Playwright, with the app on a local machine behind a tunnel, the Sent test account, `SENT_SANDBOX=false`, a local guard that allowed sends to exactly one handset, `openai/gpt-4o-mini` and head `d5cb88d`. 21 checks passed, 5 were not completed and 0 could not be verified. The 5 are not app faults: the harness waited for exact phrases while the person typed variants or sent nothing in time.
+
+- Setup: orders imported, `live_model_check.py` ran its 26 cases through the real model with 0 invariant failures, `webhook register` created one webhook, Sent's `webhook test` was delivered, `doctor` printed no FAIL once the webhook was registered, and the console was up and not in sandbox mode.
+- A real signed webhook reached the app. The handset texted `What are your apening hours` by SMS, the real model answered `The Dock Street cafe is open every day from 7am to 4pm`, and the text was delivered 3 seconds after the inbound one.
+- `Let me talk to the person` made the app hand off and send the fixed notice, delivered.
+- HELP delivered the app's fixed help text and Sent's own HELP text (two texts on the handset). STOP produced `contact.opt_out`, an opted out thread, 0 app messages afterwards, `opt_out` true at Sent and Sent's own unsubscribed text. START produced `contact.opt_in`, an opted in thread, `opt_out` false at Sent and Sent's re-subscribed text. The contact ended opted in.
+- `Hi my order status` arrived inside the shop's quiet window and Sent shows no reply after it, which is consistent with a held reply.
+- A status webhook that arrived before its message was stored got 503 from the app by design, so Sent retried, and the retries got 200.
+- Cost: about 0.063 USD per SMS segment in each direction, inbound included. The 12 messages cost 0.819 USD in total. The app's HELP reply was 2 segments.
+
 Not verified in a real run, and not claimed:
 
-- Any real SMS or WhatsApp message through this repository: no text delivered to or from a handset, no staff reply received, no template send, no delivery status from a real send.
+- WhatsApp through this repository, and a handset in another country. Real SMS delivery to and from one handset was seen on 2026-12-21, with real delivery receipts. No staff reply was received on a handset, and no template was sent.
 - Submitting the template: it already existed on the account.
-- A live model answering a text that arrived through Sent.
 - A deploy to Render or Vercel.
 - Docker with a real Sent key, so no reply was delivered from the container.
-- A real handoff to a person on a handset.
+- A person's reply, typed in the console, arriving on a handset. The handoff notice was delivered on 2026-12-21, and the staff reply was not reached.
+- The own order `HC-1001` and another number's order `HC-1002` sent from a handset. The real model handled both in `live_model_check.py`, and the browser tests cover them with the mock.
 - A live model run since 2026-12-16, and any model other than the one named above.
-- Quiet hours on a real line. The hold was observed in the dry run, and the release was not.
+- Quiet hours on a real line. The hold was observed in the dry run, and on 2026-12-21 a text inside the quiet window had no reply at Sent. The release and its delivery were not observed.
 
 The sibling `two-way-support-bot` has dated real SMS, WhatsApp, Vercel, Docker and Render runs for the code that this repository shares with it (webhook, send path, console, deploy files). They show that the shared parts worked there. They are not runs of this repository.
 
