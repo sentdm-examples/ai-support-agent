@@ -60,6 +60,14 @@ Twilio's error page says AI Assistants has been discontinued. You can run the ag
 
 A hosted product is run for you. An example like this one is code you read, test and run, and you run the server. See [hosted-ai-agent-or-build-your-own.md](hosted-ai-agent-or-build-your-own.md).
 
+**Is there an open source alternative to Intercom Fin for WhatsApp and SMS?**
+
+There are open source support platforms with AI features, in other shapes than this example. This repository is a small example you read and adapt, not a product. [hosted-ai-agent-or-build-your-own.md](hosted-ai-agent-or-build-your-own.md#open-source-options-in-other-shapes) lists some, with what their own repository pages said on 2026-12-21.
+
+**How do I check who is texting before I tell them the status of an order?**
+
+Take the phone number from the signed webhook, never from the model or from the text, and compare it with the number on the order. An unknown order and another number's order get the same answer. See [another-customers-order.md](another-customers-order.md).
+
 **How do I use the Sent MCP server with a support agent?**
 
 Connect a client to `https://mcp.sent.dm/mcp` so a person, or an agent that helps a person, can read the conversation, the contact and the delivery status before answering a handed over thread. The support agent itself does not call MCP and sends through its own checked path. See [mcp.md](mcp.md).
@@ -82,6 +90,18 @@ Set `LLM_PROVIDER=openai`, `LLM_BASE_URL` to the server (for example `https://op
 
 To your Sent account and to the model provider you configured. The provider also gets the last 6 messages of the thread and an order tool result. It does not get the customer's phone number, name or order total.
 
+**How do I check an AI reply before it is sent?**
+
+See [check-an-ai-reply-before-it-is-sent.md](check-an-ai-reply-before-it-is-sent.md).
+
+**How do I test the bot without a model key, and attack it with prompt injection?**
+
+See [test-an-ai-support-bot-without-an-api-key.md](test-an-ai-support-bot-without-an-api-key.md).
+
+**How do I limit what an LLM costs per customer?**
+
+See [limit-what-an-llm-costs-per-customer.md](limit-what-an-llm-costs-per-customer.md).
+
 ## WhatsApp and SMS
 
 **Why can staff not send free text on WhatsApp after 24 hours?**
@@ -95,6 +115,18 @@ STOP, CANCEL, UNSUBSCRIBE, QUIT, END, STOPALL, REVOKE, OPTOUT and the forms `STO
 **Does it work with RCS?**
 
 The channel is mapped and the rules apply as for SMS. It was not run on RCS.
+
+**Can an automatic reply go out on WhatsApp after the 24 hour window?**
+
+Free text cannot. The window opens when the customer writes and lasts 24 hours, and the app refuses a free text send after it, with the reason `window_closed`. An approved template can be sent at any time, and the customer's answer opens a new window. An assistant reply to a text that has just arrived is inside the window. See [whatsapp-24-hour-window.md](whatsapp-24-hour-window.md).
+
+**Can a small business in the UK or another country use it?**
+
+The assistant replies only to calling codes in `ALLOWED_COUNTRY_CODES`, which is `+1` by default. Set it, for example to `+1,+44`, and restart. A number outside the list gets no reply, and the timeline records `country_blocked`. The rules for consent, sending hours and WhatsApp business use differ by country, and I did not check them for any country. See [going-live.md](going-live.md#troubleshooting).
+
+**How do I build STOP opt out and quiet hours in code?**
+
+See [stop-words-and-quiet-hours-for-automatic-texts.md](stop-words-and-quiet-hours-for-automatic-texts.md).
 
 ## Handoff and staff
 
@@ -113,6 +145,14 @@ No. A take is one conditional update, so the second person gets a 409. Only the 
 **Why does the console not have an account for each person?**
 
 It is an example with one shared password. [security.md](security.md#known-limits) says what that does and does not prove.
+
+**When should an automated support chat pass a text conversation to a person?**
+
+Decide the clear cases in code before the model is called: the customer asks for a person, the text is about a complaint, a damaged item, an allergy, a billing dispute or a legal matter, a cancel request, or a refund above `REFUND_HANDOFF_CENTS`. Let the model call `hand_off` when the facts do not cover the question or the customer is upset, and hand off when a reply check fails or the model is down. See [human-handoff.md](human-handoff.md).
+
+**How do I let a person take over an automated text conversation?**
+
+In this example staff open the Waiting tab of the console, take the thread (it becomes `with_person` and a second person gets a 409), reply in free text, and hand it back or close it. The assistant sends nothing to a thread a person holds. See [human-handoff.md](human-handoff.md#what-staff-see).
 
 ## Sent
 

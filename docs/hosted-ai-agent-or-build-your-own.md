@@ -24,6 +24,19 @@ Intercom's help page [Choose channels to deploy Fin AI Agent](https://www.interc
 - Keeping the reply checks current. They are patterns, not a judge of correctness.
 - The parts that have not been run for real in this repository: a real SMS or WhatsApp message, a deploy and a handoff on a handset ([going-live.md](going-live.md#what-has-been-verified)).
 
+## Open source options in other shapes
+
+If your search is "open source alternative to Intercom Fin" or "open source AI support agent for WhatsApp", these repositories came up on 2026-12-21. This is what each repository's own page says, read that day through the GitHub API. I did not run any of them, and I did not read their licenses beyond what GitHub reports, their prices or their security.
+
+| Repository | Stars | Last push | What its description says |
+| --- | --- | --- | --- |
+| [chatwoot/chatwoot](https://github.com/chatwoot/chatwoot) | 41735 | 2026-12-18 | Open source live chat, email support and omni channel desk, an alternative to Intercom and Zendesk |
+| [chattermate/chattermate.chat](https://github.com/chattermate/chattermate.chat) | 205 | 2026-12-20 | Open source AI customer support chatbot with human handoff and an omnichannel inbox that lists WhatsApp, Apache-2.0 |
+| [hay-chat/hay-core](https://github.com/hay-chat/hay-core) | 10 | 2026-12-21 | Self hosted AI customer support with order lookups, refunds and order updates through Shopify, WooCommerce and Stripe, human handoff, WhatsApp among the channels |
+| [Hesper-Labs/owly](https://github.com/Hesper-Labs/owly) | 157 | 2026-04-14 | AI customer support agent with WhatsApp, email and phone channels, MIT |
+
+These are products or platforms with their own inbox and settings. This repository is a small example for one fictional shop: one facts file, one order file, two tools, a staff console and code checks you can read in an afternoon. It does not read a live order system and it has no ticketing. If you want a product, look at the list above. If you want to read and adapt the parts that keep a model from showing another customer's order or from sending something unchecked, start here. Star counts and dates change, so check the pages before you decide.
+
 ## A rule of thumb, with its limits
 
 If you have a small team and want to read every line the assistant may say, an example like this one is a place to start. If you need many agents, reporting, ticketing or an audit trail across channels, a hosted product covers more than this example does. This is a judgment, not a measurement, and I give no volume threshold because I have none.

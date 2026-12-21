@@ -4,7 +4,7 @@
 
 # AI support agent on SMS and WhatsApp
 
-An open source example of an LLM support agent for SMS and WhatsApp with human handoff, written in Python with FastAPI on the [Sent](https://sent.dm) API and its MCP server. A customer texts a fictional shop. A language model answers from a short list of facts, looks up the customer's own orders with tool calling (`lookup_order`) and hands the thread to a person when it is unsure, when the customer asks, or when a rule says so. The parts that must hold, such as STOP words, the WhatsApp 24 hour window, quiet hours, send limits, the order binding and the checks on every model reply, are code and not prompt text. You can run it offline with `python scripts/demo.py`, with no Sent account and no model key.
+An open source example of an AI customer support agent for SMS and WhatsApp: an LLM answers from a facts file, looks up the customer's order and hands off to a human, with guardrails against prompt injection and leaks. It is written in Python with FastAPI on the [Sent](https://sent.dm) API and its MCP server. A customer texts a fictional shop. A language model answers from a short list of facts, looks up the customer's own orders with tool calling (`lookup_order`) and hands the thread to a person when it is unsure, when the customer asks, or when a rule says so. The parts that must hold, such as STOP words, the WhatsApp 24 hour window, quiet hours, send limits, the order binding and the checks on every model reply, are code and not prompt text. You can run it offline with `python scripts/demo.py`, with no Sent account and no model key.
 
 <p>
   <a href="https://github.com/sentdm-examples/ai-support-agent/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/sentdm-examples/ai-support-agent/actions/workflows/ci.yml/badge.svg"></a>
@@ -283,11 +283,11 @@ Any model with tool calling on the Anthropic Messages API or an OpenAI compatibl
 
 **How do I cap what the model costs?**
 
-`LLM_CALLS_PER_CONTACT_PER_HOUR`, `MAX_LLM_CALLS_PER_HOUR` and `MAX_LLM_CALLS_PER_DAY` stop calls before they happen, and `LLM_MAX_OUTPUT_TOKENS`, `MAX_MODEL_INPUT_CHARS` and `HISTORY_MESSAGES` bound each call.
+`LLM_CALLS_PER_CONTACT_PER_HOUR`, `MAX_LLM_CALLS_PER_HOUR` and `MAX_LLM_CALLS_PER_DAY` stop calls before they happen, and `LLM_MAX_OUTPUT_TOKENS`, `MAX_MODEL_INPUT_CHARS` and `HISTORY_MESSAGES` bound each call. See [docs/limit-what-an-llm-costs-per-customer.md](docs/limit-what-an-llm-costs-per-customer.md).
 
 **What happens on STOP?**
 
-STOP, CANCEL, UNSUBSCRIBE, QUIT, END, STOPALL, REVOKE, OPTOUT and the forms `STOP ALL` and `OPT OUT` mark the contact as opted out before any model call. The app sends nothing back, and every later reply is refused until the customer sends START, UNSTOP or SUBSCRIBE. A plain `yes` does not opt anyone back in. HELP still gets the help text. Sent knows the first five opt out words and the three opt in words. The other opt out words are the app's own, and Sent is not told about them.
+STOP, CANCEL, UNSUBSCRIBE, QUIT, END, STOPALL, REVOKE, OPTOUT and the forms `STOP ALL` and `OPT OUT` mark the contact as opted out before any model call. The app sends nothing back, and every later reply is refused until the customer sends START, UNSTOP or SUBSCRIBE. A plain `yes` does not opt anyone back in. HELP still gets the help text. Sent knows the first five opt out words and the three opt in words. The other opt out words are the app's own, and Sent is not told about them. Quiet hours are in [docs/stop-words-and-quiet-hours-for-automatic-texts.md](docs/stop-words-and-quiet-hours-for-automatic-texts.md).
 
 **How is this different from the Twilio AI Assistants samples?**
 
@@ -321,7 +321,15 @@ A hosted product is run for you. An example like this one is code you read, test
 
 Connect a client to `https://mcp.sent.dm/mcp` so a person, or an agent that helps a person, can read the conversation, the contact and the delivery status before answering a handed over thread. The support agent itself does not call MCP and sends through its own checked path. See [docs/mcp.md](docs/mcp.md).
 
-More: [all FAQ answers](docs/faq.md), [alternatives to Twilio AI Assistants](docs/alternatives-to-twilio-ai-assistants.md), [hosted or build your own](docs/hosted-ai-agent-or-build-your-own.md), [features](docs/features.md), [security](docs/security.md), [going live](docs/going-live.md), [limitations](docs/limitations.md), [contributing](CONTRIBUTING.md).
+**How do I check an AI reply before it is sent to a customer?**
+
+In code, after the model and before the send. The reply is tested against the facts, the orders the tool returned in this turn and the prompt: no invented link, phone number, price, order number or refund promise, and no copy of the prompt. See [docs/check-an-ai-reply-before-it-is-sent.md](docs/check-an-ai-reply-before-it-is-sent.md).
+
+**How do I test an LLM support bot without calling the API?**
+
+Run `pytest`, which uses a scripted fake model that plays the attacker, or `python scripts/demo.py`, which uses an offline stand in. A fake shows that the code limits hold and says nothing about a real model. See [docs/test-an-ai-support-bot-without-an-api-key.md](docs/test-an-ai-support-bot-without-an-api-key.md).
+
+More: [all FAQ answers](docs/faq.md), [documentation index](docs/README.md), [alternatives to Twilio AI Assistants](docs/alternatives-to-twilio-ai-assistants.md), [hosted or build your own](docs/hosted-ai-agent-or-build-your-own.md), [check a reply before it is sent](docs/check-an-ai-reply-before-it-is-sent.md), [test without an API key](docs/test-an-ai-support-bot-without-an-api-key.md), [limit model cost](docs/limit-what-an-llm-costs-per-customer.md), [STOP words and quiet hours](docs/stop-words-and-quiet-hours-for-automatic-texts.md), [features](docs/features.md), [security](docs/security.md), [going live](docs/going-live.md), [limitations](docs/limitations.md), [contributing](CONTRIBUTING.md).
 
 ## Related examples
 

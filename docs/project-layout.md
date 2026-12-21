@@ -15,6 +15,7 @@ ai-support-agent/
 │   ├── alternatives-to-twilio-ai-assistants.md  Options, with the dated Twilio facts
 │   ├── another-customers-order.md   Why the model cannot read another customer's order, with live results
 │   ├── architecture.md              One text from webhook to reply
+│   ├── check-an-ai-reply-before-it-is-sent.md  The reply checks, what they catch and what they miss
 │   ├── banner.svg                   Header image of the README, in Sent's light style, text outlined
 │   ├── demo.gif                     A walk through the demo console
 │   ├── faq.md                       The longer FAQ
@@ -26,14 +27,18 @@ ai-support-agent/
 │   ├── hosted-ai-agent-or-build-your-own.md  What each choice gives you and costs you
 │   ├── human-handoff.md             When and how a thread moves to a person
 │   ├── limitations.md               What the agent does not do and what was not tested
+│   ├── limit-what-an-llm-costs-per-customer.md  The model call caps, what a text costs, what happens at a limit
 │   ├── llm-choice.md                Choosing a model, settings, the live run
 │   ├── mcp.md                       The Sent MCP server and the example client
 │   ├── project-layout.md            This file
 │   ├── prompt-injection.md          The limits on the model and the tests that attack them
 │   ├── security.md                  Threat model, rules and known limits
+│   ├── README.md                    Index of the docs pages by the question each answers
 │   ├── social-preview.png           The repository card image, exported from the SVG
 │   ├── social-preview.svg           The repository card image source
 │   ├── text-handling.svg            How one text is handled
+│   ├── stop-words-and-quiet-hours-for-automatic-texts.md  Opt out words and quiet hours as code
+│   ├── test-an-ai-support-bot-without-an-api-key.md  Fake models, the offline demo, attacking with prompt injection
 │   └── whatsapp-24-hour-window.md   The window rule and what the app enforces
 ├── knowledge/
 │   └── harbor.yaml                  Facts, fixed messages and the words that always go to a person
