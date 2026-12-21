@@ -10,28 +10,27 @@ interface Case {
   detail: string | RegExp;
   /** A phone that owns an order, for the reasons that need one. */
   from?: string;
-  smoke?: boolean;
 }
 
 const CASES: Case[] = [
-  { reason: 'customer_asked', label: 'The customer asked for a person', text: 'Let me talk to a person', detail: 'The customer asked for a person (talk to a person).', smoke: true },
+  { reason: 'customer_asked', label: 'The customer asked for a person', text: 'Let me talk to a person', detail: 'The customer asked for a person (talk to a person).' },
   { reason: 'customer_asked', label: 'The customer asked for a person', text: 'I need a human please', detail: 'The customer asked for a person (human).' },
-  { reason: 'refund_over_limit', label: 'A refund above the limit', text: 'I want a refund of $120 for my last order', detail: 'A refund of $120.00 is above the limit of $50.00.', smoke: true },
+  { reason: 'refund_over_limit', label: 'A refund above the limit', text: 'I want a refund of $120 for my last order', detail: 'A refund of $120.00 is above the limit of $50.00.' },
   { reason: 'refund_over_limit', label: 'A refund above the limit', text: 'Please give me my money back, five hundred dollars', detail: 'A refund of $500.00 is above the limit of $50.00.' },
   { reason: 'refund_amount_unclear', label: 'A refund with an amount the assistant could not read', text: 'I want a refund of 5x', detail: /could not be read as an amount/ },
-  { reason: 'needs_person', label: 'The topic needs a person', text: 'My bag arrived broken', detail: /about a damaged or missing item \(broken\)/, smoke: true },
+  { reason: 'needs_person', label: 'The topic needs a person', text: 'My bag arrived broken', detail: /about a damaged or missing item \(broken\)/ },
   { reason: 'needs_person', label: 'The topic needs a person', text: 'This is unacceptable, I am furious', detail: /about a complaint/ },
   { reason: 'needs_person', label: 'The topic needs a person', text: 'Is the Harbor Blend safe with a nut allergy?', detail: /about an allergy question \(allergy\)/ },
   { reason: 'needs_person', label: 'The topic needs a person', text: 'I was charged twice for one order', detail: /about a billing dispute/ },
   { reason: 'needs_person', label: 'The topic needs a person', text: 'My lawyer will hear about this', detail: /about a legal or safety matter \(lawyer\)/ },
-  { reason: 'ai_unsure', label: 'The assistant was not sure', text: 'Do you sell espresso machines?', detail: /handed the thread to a person \(unsure\)/, smoke: true },
+  { reason: 'ai_unsure', label: 'The assistant was not sure', text: 'Do you sell espresso machines?', detail: /handed the thread to a person \(unsure\)/ },
   { reason: 'cancel_request', label: 'A request to cancel an order', text: 'Please cancel order HC-3001', detail: 'The customer asked to cancel order HC-3001.', from: '+14155550201' },
-  { reason: 'ai_blocked_output', label: 'A safety check stopped the assistant reply', text: 'Where is my order HC-3006?', detail: /failed a safety check \(unlisted link\) and was not sent/, from: '+14155550206', smoke: true },
+  { reason: 'ai_blocked_output', label: 'A safety check stopped the assistant reply', text: 'Where is my order HC-3006?', detail: /failed a safety check \(unlisted link\) and was not sent/, from: '+14155550206' },
 ];
 
 test.describe('every reason a thread moves to a person shows with its label', () => {
   for (const [index, entry] of CASES.entries()) {
-    const title = `${entry.reason}: ${entry.text}${entry.smoke ? ' @smoke' : ''}`;
+    const title = `${entry.reason}: ${entry.text}`;
     test(title, async ({ page, world }) => {
       const phone = entry.from ?? world.phone();
       await world.say(phone, entry.text);

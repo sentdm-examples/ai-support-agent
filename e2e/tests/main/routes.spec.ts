@@ -21,7 +21,7 @@ const PROTECTED: [string, string][] = [
 
 test.describe('route authorization', () => {
   for (const [method, path] of PROTECTED) {
-    test(`${method} ${path} refuses a request with no session @smoke`, async ({ request }) => {
+    test(`${method} ${path} refuses a request with no session`, async ({ request }) => {
       const response = await request.fetch(path, { method, data: method === 'POST' ? {} : undefined });
       expect(response.status()).toBe(401);
       expect(await response.json()).toMatchObject({ code: 'unauthorized' });

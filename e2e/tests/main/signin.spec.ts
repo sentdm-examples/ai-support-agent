@@ -4,7 +4,7 @@ import { PASSWORD, SEEDED_STAFF } from '../../support/servers.ts';
 test.use({ signedIn: false });
 
 test.describe('sign in and out', () => {
-  test('a name and the demo password open the console @smoke', async ({ page }) => {
+  test('a name and the demo password open the console', async ({ page }) => {
     await page.goto('/login');
     await expect(page.getByRole('heading', { level: 1 })).toContainText('Sign in');
     await expect(page.getByLabel('Your name')).toHaveValue(SEEDED_STAFF);
@@ -59,7 +59,7 @@ test.describe('sign in and out', () => {
     await expect(page.locator('#staff')).toHaveText(`Signed in as ${SEEDED_STAFF}`);
   });
 
-  test('Sign out ends the session, and the old cookie no longer works @smoke', async ({ page, context, baseURL }) => {
+  test('Sign out ends the session, and the old cookie no longer works', async ({ page, context, baseURL }) => {
     await page.goto('/login');
     await page.locator('#password').fill(PASSWORD);
     await page.getByRole('button', { name: 'Sign in' }).click();

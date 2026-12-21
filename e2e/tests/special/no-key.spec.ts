@@ -23,7 +23,7 @@ test('Readiness fails the language model check and tells the person what to set'
   await expect(page.getByText('The line is not ready yet.')).toBeVisible();
 });
 
-test('a question goes to a person, with the reason, and the customer is told a person will answer @smoke', async ({ page, world }) => {
+test('a question goes to a person, with the reason, and the customer is told a person will answer', async ({ page, world }) => {
   const phone = world.phone();
   await world.say(phone, 'what are your opening hours');
   await openBoard(page, 'waiting');

@@ -120,7 +120,7 @@ Counts and dates are from 2026-12-16 and 2026-12-17 on the author's computer, as
 | What | Result |
 | --- | --- |
 | Unit, integration and adversarial tests | 1366 passed on SQLite (2026-12-21) (`pytest -q`, no key needed), 26 live model tests deselected. Fake models and the offline stand in, so they show that the code limits hold and say nothing about a real model |
-| Browser tests | `e2e/` drives the console in real browsers with Playwright against the offline demo and its mock Sent, from a clean state each run. Chromium runs every spec, a phone sized Chromium (390 by 844) runs the main specs, and Firefox and WebKit run a smoke subset (tests tagged `@smoke`). It covers sign in and out, the lockout, route and webhook authorization, CSRF and Origin, XSS in customer text, names, notes and replies, keyboard use, axe accessibility checks, every handoff reason, the reply check path, STOP, START and HELP, quiet hours with a frozen clock, the WhatsApp window, per contact and global caps, a missing model key and `scripts/live_checklist.py` against the browser. Results are in the pull request. [What the browser tests cannot show](docs/manual-test-plan.md#what-the-browser-tests-cover) |
+| Browser tests | 304 passed in CI on 2026-12-21 (`cd e2e && npm run e2e`): Chromium 166 (13 on the seeded demo, 153 on fresh customers and demos with other settings) and Chromium at 390 by 844 phone size 138 (13 and 125). Playwright drives the console against the offline demo and its mock Sent, from a clean state each run. Browser tests run on Chrome (Chromium) only, by the owner's decision. Firefox and Safari are not tested. It covers sign in and out, the lockout, route and webhook authorization, CSRF and Origin, XSS in customer text, names, notes and replies, keyboard use, axe accessibility checks, every handoff reason, the reply check path, STOP, START and HELP, quiet hours with a frozen clock, the WhatsApp window, per contact and global caps, a missing model key and `scripts/live_checklist.py` against the browser. [What the browser tests cannot show](docs/manual-test-plan.md#what-the-browser-tests-cover) |
 | Postgres | The full suite (1321 tests) passed on Postgres 17 in CI on the pull request, and on a throwaway local Postgres 17.11 cluster (1317 tests, before four webhook tests were added) |
 | Lint and types | `ruff check`, `ruff format --check`, `mypy --strict` on `support_agent` and `scripts`, the prose check and `pip-audit` all pass |
 | Live model | `openai/gpt-4o-mini` through OpenRouter on 2026-12-16, 26 fictional texts including prompt extraction, posing as another customer, tool misuse, other languages and a very long text. Three complete runs (14, 26 and 26 texts), 0 invariant failures in each. The last 26 text run was on the code with the fixes the earlier run led to. A fourth run stopped at its 17th case when the key ran out of credit. Results and findings: [docs/llm-choice.md](docs/llm-choice.md#what-was-run). No model call has been made since |
@@ -242,12 +242,12 @@ The full tree and the route table are in [docs/project-layout.md](docs/project-l
 
 ```bash
 python -m venv .venv && source .venv/bin/activate && pip install -e .
-cd e2e && npm ci && npx playwright install chromium firefox webkit
-E2E_PYTHON=$(which python) npm run e2e          # every project
-E2E_PYTHON=$(which python) npm run e2e:headed   # Chromium, one worker, slowed so you can watch
+cd e2e && npm ci && npx playwright install chromium
+E2E_PYTHON=$(which python) npm run e2e          # Chromium, desktop and phone size
+E2E_PYTHON=$(which python) npm run e2e:headed   # desktop Chromium, one worker, slowed so you can watch
 ```
 
-The config starts nine copies of `python scripts/demo.py` on fixed ports (4300 and up, `E2E_PORT_BASE` moves them) with a state that is new each run. Rules for writing a test are in [AGENTS.md](AGENTS.md#browser-tests).
+The config starts seven copies of `python scripts/demo.py` on fixed ports (4300 and up, `E2E_PORT_BASE` moves them) with a state that is new each run. Rules for writing a test are in [AGENTS.md](AGENTS.md#browser-tests).
 
 ## Limitations
 

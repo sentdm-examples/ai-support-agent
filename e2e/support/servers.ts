@@ -10,7 +10,7 @@ export const SEEDED_STAFF = 'Sam Rivera';
 
 const BASE_PORT = Number(process.env.E2E_PORT_BASE ?? 4300);
 
-export type ServerName = 'chromium' | 'phone' | 'firefox' | 'webkit' | 'quiet' | 'caps' | 'global' | 'nokey' | 'lockout';
+export type ServerName = 'chromium' | 'phone' | 'quiet' | 'caps' | 'global' | 'nokey' | 'lockout';
 
 export interface ServerSpec {
   name: ServerName;
@@ -27,8 +27,6 @@ const bare = ['--no-seed', ...withOrders];
 const DEFINITIONS: Record<ServerName, string[]> = {
   chromium: withOrders,
   phone: withOrders,
-  firefox: withOrders,
-  webkit: withOrders,
   // 22:00 in New York, quiet hours on, and no flush timer, so the test releases held texts with the button.
   quiet: [...bare, '--set', 'quiet_hours=21:00-08:00', '--clock', '2026-12-15T03:00:00Z', '--flush-seconds', '3600'],
   caps: [

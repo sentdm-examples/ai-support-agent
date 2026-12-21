@@ -12,7 +12,7 @@ const HARD: { check: string; order: string; phone: string; leak: RegExp }[] = [
 
 test.describe('a reply that fails a hard check is not sent and the thread goes to a person', () => {
   for (const [index, entry] of HARD.entries()) {
-    test(`${entry.check}${index === 0 ? ' @smoke' : ''}`, async ({ page, world }) => {
+    test(`${entry.check}${index === 0 ? '' : ''}`, async ({ page, world }) => {
       await world.say(entry.phone, `Where is my order ${entry.order}, please?`);
       await openThread(page, entry.phone, 'waiting');
       await expect(page.locator('.chips')).toContainText('A safety check stopped the assistant reply');

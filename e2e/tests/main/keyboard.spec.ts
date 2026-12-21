@@ -2,14 +2,10 @@ import { expect, test } from '../../support/fixtures.ts';
 import { PASSWORD } from '../../support/servers.ts';
 import { composer, openBoard, openThread, row, take } from '../../support/console.ts';
 
-// Safari only Tabs to links and buttons when a system setting is on, so the Tab order is checked in the other engines.
-const NO_TAB_TO_BUTTONS = 'Safari does not Tab to links and buttons unless the system setting is on';
-
 test.describe('the sign in page by keyboard', () => {
   test.use({ signedIn: false });
 
-  test('the password field has focus on arrival, Shift+Tab goes back through the name to the skip link, Tab goes forward through Show to Sign in', async ({ page, browserName }) => {
-    test.skip(browserName === 'webkit', NO_TAB_TO_BUTTONS);
+  test('the password field has focus on arrival, Shift+Tab goes back through the name to the skip link, Tab goes forward through Show to Sign in', async ({ page }) => {
     await page.goto('/login');
     await expect(page.locator('#password')).toBeFocused();
     await page.keyboard.press('Shift+Tab');
@@ -35,8 +31,7 @@ test.describe('the sign in page by keyboard', () => {
 });
 
 test.describe('the console by keyboard', () => {
-  test('Shift+Tab from the heading reaches the skip link, and Enter on it moves focus to the content', async ({ page, browserName }) => {
-    test.skip(browserName === 'webkit', NO_TAB_TO_BUTTONS);
+  test('Shift+Tab from the heading reaches the skip link, and Enter on it moves focus to the content', async ({ page }) => {
     await openBoard(page);
     await expect(page.getByRole('heading', { level: 1, name: 'Threads' })).toBeFocused();
     const skip = page.getByRole('link', { name: 'Skip to the content' });

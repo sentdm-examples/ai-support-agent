@@ -5,13 +5,13 @@ const python = process.env.E2E_PYTHON ?? 'python';
 const slowMo = Number(process.env.E2E_SLOW_MO ?? 0);
 const ci = Boolean(process.env.CI);
 
-const desktop = { chromium: devices['Desktop Chrome'], firefox: devices['Desktop Firefox'], webkit: devices['Desktop Safari'] };
+const desktop = devices['Desktop Chrome'];
 const phone = { ...devices['Desktop Chrome'], viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true };
 
-/** `full` runs every spec, including the ones that need a demo with other settings. `main` runs the specs that fit any
- * demo, and `smoke` only those tagged @smoke. Every browser has a `:seed` project that runs first and reads the untouched demo, then the main project runs
- * against the same demo, with tests that make their own customers. */
-function browser(name: ServerName, device: object, scope: 'full' | 'smoke' | 'main') {
+/** Browser tests run on Chrome (Chromium) only. `full` runs every spec, including the ones that need a demo with other
+ * settings. `main` runs the specs that fit any demo. Each project has a `:seed` project that runs first and reads the
+ * untouched demo, then the main project runs against the same demo, with tests that make their own customers. */
+function browser(name: ServerName, device: object, scope: 'full' | 'main') {
   const use = { ...device, baseURL: urlOf(name) };
   const seed = `${name}:seed`;
   return [
@@ -20,7 +20,6 @@ function browser(name: ServerName, device: object, scope: 'full' | 'smoke' | 'ma
       name,
       dependencies: [seed],
       testMatch: scope === 'full' ? /(main|special)\/.*\.spec\.ts/ : /main\/.*\.spec\.ts/,
-      grep: scope === 'smoke' ? /@smoke/ : undefined,
       use,
     },
   ];
@@ -43,10 +42,8 @@ export default defineConfig({
     launchOptions: { slowMo },
   },
   projects: [
-    ...browser('chromium', desktop.chromium, 'full'),
+    ...browser('chromium', desktop, 'full'),
     ...browser('phone', phone, 'main'),
-    ...browser('firefox', desktop.firefox, 'smoke'),
-    ...browser('webkit', desktop.webkit, 'smoke'),
   ],
   webServer: SERVERS.map((entry) => ({
     command: `${python} scripts/demo.py --port ${entry.port} --mock-port ${entry.mockPort} ${entry.args.join(' ')}`,

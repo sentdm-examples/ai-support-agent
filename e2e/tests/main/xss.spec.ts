@@ -20,7 +20,7 @@ async function expectInert(page: Page): Promise<void> {
 }
 
 test.describe('user controlled text is shown as text', () => {
-  test('a customer message, the preview in the list and the timeline @smoke', async ({ page, world }) => {
+  test('a customer message, the preview in the list and the timeline', async ({ page, world }) => {
     const dialogs: string[] = [];
     page.on('dialog', (dialog) => {
       dialogs.push(dialog.message());

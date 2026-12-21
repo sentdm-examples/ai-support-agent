@@ -55,7 +55,7 @@ test.describe('scripts/live_checklist.py against the offline demo', () => {
 });
 
 test.describe('the simulate command of the demo banner', () => {
-  test('posts a signed text, the app answers 200, and the reply and the country rule show in the console @smoke', async ({ page, world, baseURL }) => {
+  test('posts a signed text, the app answers 200, and the reply and the country rule show in the console', async ({ page, world, baseURL }) => {
     const phone = world.phone();
     const result = await simulate(baseURL!, phone, 'what are your opening hours');
     expect(result.code).toBe(0);

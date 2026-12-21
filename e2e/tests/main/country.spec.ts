@@ -1,7 +1,7 @@
 import { expect, test } from '../../support/fixtures.ts';
 import { bubbles, composer, openThread, timeline, threadOf } from '../../support/console.ts';
 
-test('a UK sender is blocked by country and gets no reply @smoke', async ({ page, world }) => {
+test('a UK sender is blocked by country and gets no reply', async ({ page, world }) => {
   const phone = world.foreignPhone();
   await world.say(phone, 'hello from the UK');
   await world.say(phone, 'what are your opening hours');

@@ -7,7 +7,7 @@ const HELP_TEXT = 'Harbor Coffee Roasters support. Ask about hours, shipping, re
 const outgoing = (detail: { messages: { direction: string; sender: string; body: string }[] }) => detail.messages.filter((m) => m.direction === 'out');
 
 test.describe('STOP, START and HELP', () => {
-  test('STOP opts the customer out, and nothing more is sent to them @smoke', async ({ page, world }) => {
+  test('STOP opts the customer out, and nothing more is sent to them', async ({ page, world }) => {
     const phone = world.phone();
     await world.say(phone, 'what are your opening hours');
     await world.say(phone, 'STOP');

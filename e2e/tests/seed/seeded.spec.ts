@@ -8,7 +8,7 @@ import { expectAccessible } from '../../support/fixtures.ts';
 test.use({ staffName: SEEDED_STAFF });
 test.describe.configure({ mode: 'serial' });
 
-test('the board counts the seeded line @smoke', async ({ page }) => {
+test('the board counts the seeded line', async ({ page }) => {
   await openBoard(page, 'waiting');
   await expect(stat(page, 'Waiting for a person')).toHaveText('2');
   await expect(stat(page, 'With a person')).toHaveText('2');
@@ -79,7 +79,7 @@ test('a closed thread keeps its note', async ({ page }) => {
   await expect(composer(page)).toBeDisabled();
 });
 
-test('Take, reply and Hand back on the refund thread @smoke', async ({ page }) => {
+test('Take, reply and Hand back on the refund thread', async ({ page }) => {
   await openThread(page, '+14155550104', 'waiting');
   await expect(page.locator('.chips')).toContainText('Waiting for a person');
   await expect(page.locator('.chips')).toContainText('A refund above the limit');

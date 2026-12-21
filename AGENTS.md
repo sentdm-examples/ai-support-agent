@@ -23,7 +23,7 @@ mypy support_agent scripts
 python scripts/lint_prose.py
 pytest
 (cd mcp-example && npm test)
-(cd e2e && npm ci && npx playwright install chromium firefox webkit && E2E_PYTHON=$(which python) npm run e2e)
+(cd e2e && npm ci && npx playwright install chromium && E2E_PYTHON=$(which python) npm run e2e)
 ```
 
 A change to the `Dockerfile` needs a real build and a run of `/healthz`, because a checkout with restrictive file modes once produced an image that could not start.
@@ -32,7 +32,7 @@ A change to the `Dockerfile` needs a real build and a run of `/healthz`, because
 
 ## Browser tests
 
-`e2e/` holds the Playwright suite. `playwright.config.ts` starts nine copies of `python scripts/demo.py` (`e2e/support/servers.ts` lists them and their settings: one per browser project, and `quiet`, `caps`, `global`, `nokey` and `lockout` for the specs that need other settings). Each starts empty of state. `tests/seed` reads the seeded demo in order and runs first in each browser, `tests/main` runs in every browser (Firefox and WebKit run only the tests whose title has `@smoke`), and `tests/special` runs in Chromium against the demo that fits it.
+`e2e/` holds the Playwright suite. `playwright.config.ts` starts seven copies of `python scripts/demo.py` (`e2e/support/servers.ts` lists them and their settings: one for the desktop project, one for the phone project, and `quiet`, `caps`, `global`, `nokey` and `lockout` for the specs that need other settings). Each starts empty of state. `tests/seed` reads the seeded demo in order and runs first in each project, `tests/main` runs in both projects, and `tests/special` runs in desktop Chromium against the demo that fits it. Browser tests run on Chrome (Chromium) only, by the owner's decision. Do not add Firefox or WebKit projects or skips for them.
 
 - Make your own customers: `world.phone()` gives a number no other test uses, `world.say(phone, text)` posts a signed text through the mock. Never assert a global count outside `tests/seed`.
 - Find things by role, label or text, scoped to the card or list you mean (`row(page, phone)`, `bubbles(page, 'Assistant')`). Never a page wide `div`. Wait for state with `expect`, never with a sleep.

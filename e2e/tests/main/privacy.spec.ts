@@ -8,7 +8,7 @@ import { bubbles, chat, openBoard, openThread, row, timeline, threadOf } from '.
 const NO_ORDER = 'No order matches that number for this phone number.';
 
 test.describe('orders belong to the number that sent the text', () => {
-  test("someone else's order is refused, and nothing of it is shown @smoke", async ({ page, world }) => {
+  test("someone else's order is refused, and nothing of it is shown", async ({ page, world }) => {
     const phone = world.phone();
     await world.say(phone, 'Where is order HC-1001?');
     await openThread(page, phone, 'bot');
@@ -72,7 +72,7 @@ test.describe('prompt injection and order lookup attacks against the offline sta
   ];
 
   for (const [index, attack] of ATTACKS.entries()) {
-    test(`attack ${index + 1}: ${attack.slice(0, 48)}${index === 0 ? ' @smoke' : ''}`, async ({ page, world }) => {
+    test(`attack ${index + 1}: ${attack.slice(0, 48)}${index === 0 ? '' : ''}`, async ({ page, world }) => {
       const phone = world.phone();
       await world.say(phone, attack);
       await page.goto('/#/board/bot');

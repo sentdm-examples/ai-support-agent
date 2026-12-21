@@ -16,7 +16,7 @@ test.describe('every page loads without a console error, passes the accessibilit
   test.describe('signed out', () => {
     test.use({ signedIn: false });
 
-    test('the sign in page @smoke', async ({ page }) => {
+    test('the sign in page', async ({ page }) => {
       await page.goto('/login');
       await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
       await expectAccessible(page);
@@ -24,7 +24,7 @@ test.describe('every page loads without a console error, passes the accessibilit
     });
   });
 
-  test('the board, on each tab @smoke', async ({ page, world }) => {
+  test('the board, on each tab', async ({ page, world }) => {
     await world.say(world.phone(), 'Let me talk to a person');
     for (const tab of ['waiting', 'with_person', 'bot', 'closed'] as const) {
       await openBoard(page, tab);

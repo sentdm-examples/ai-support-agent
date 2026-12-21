@@ -3,7 +3,7 @@ import { PASSWORD } from '../../support/servers.ts';
 import { bubbles, composer, facts, handBack, masked, openBoard, openThread, reply, take, timeline, threadOf } from '../../support/console.ts';
 
 test.describe('a person takes over', () => {
-  test('Take, reply, Hand back, and the assistant answers the next text @smoke', async ({ page, world }) => {
+  test('Take, reply, Hand back, and the assistant answers the next text', async ({ page, world }) => {
     const phone = world.phone();
     await world.say(phone, 'Let me talk to a person');
     await openThread(page, phone, 'waiting');
