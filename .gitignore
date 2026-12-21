@@ -16,3 +16,5 @@ orders.csv
 node_modules/
 playwright-report/
 test-results/
+playwright-report-smoke/
+test-results-smoke/

@@ -10,7 +10,10 @@ export const SEEDED_STAFF = 'Sam Rivera';
 
 const BASE_PORT = Number(process.env.E2E_PORT_BASE ?? 4300);
 
-export type ServerName = 'chromium' | 'phone' | 'quiet' | 'caps' | 'global' | 'nokey' | 'lockout';
+export type ServerName = 'chromium' | 'phone' | 'quiet' | 'caps' | 'global' | 'nokey' | 'lockout' | 'firefox' | 'webkit' | 'iphone';
+
+/** The demos of the smoke run on Firefox and WebKit. `playwright.config.ts` does not start them. */
+export const ENGINE_SERVERS: ServerName[] = ['firefox', 'webkit', 'iphone'];
 
 export interface ServerSpec {
   name: ServerName;
@@ -38,6 +41,9 @@ const DEFINITIONS: Record<ServerName, string[]> = {
   global: [...bare, '--set', 'max_llm_calls_per_hour=3', '--set', 'max_bot_replies_per_hour=5'],
   nokey: [...bare, '--set', 'llm_provider=anthropic'],
   lockout: bare,
+  firefox: withOrders,
+  webkit: withOrders,
+  iphone: withOrders,
 };
 
 export const SERVERS: ServerSpec[] = (Object.keys(DEFINITIONS) as ServerName[]).map((name, index) => ({

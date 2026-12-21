@@ -1,5 +1,5 @@
 import { defineConfig, devices } from '@playwright/test';
-import { REPO_ROOT, SERVERS, urlOf, type ServerName } from './support/servers.ts';
+import { ENGINE_SERVERS, REPO_ROOT, SERVERS, urlOf, type ServerName } from './support/servers.ts';
 
 const python = process.env.E2E_PYTHON ?? 'python';
 const slowMo = Number(process.env.E2E_SLOW_MO ?? 0);
@@ -8,7 +8,7 @@ const ci = Boolean(process.env.CI);
 const desktop = devices['Desktop Chrome'];
 const phone = { ...devices['Desktop Chrome'], viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true };
 
-/** Browser tests run on Chrome (Chromium) only. `full` runs every spec, including the ones that need a demo with other
+/** The main suite runs on Chrome (Chromium). Firefox and WebKit run a smoke subset from `playwright.smoke.config.ts`. `full` runs every spec, including the ones that need a demo with other
  * settings. `main` runs the specs that fit any demo. Each project has a `:seed` project that runs first and reads the
  * untouched demo, then the main project runs against the same demo, with tests that make their own customers. */
 function browser(name: ServerName, device: object, scope: 'full' | 'main') {
@@ -45,7 +45,7 @@ export default defineConfig({
     ...browser('chromium', desktop, 'full'),
     ...browser('phone', phone, 'main'),
   ],
-  webServer: SERVERS.map((entry) => ({
+  webServer: SERVERS.filter((entry) => !ENGINE_SERVERS.includes(entry.name)).map((entry) => ({
     command: `${python} scripts/demo.py --port ${entry.port} --mock-port ${entry.mockPort} ${entry.args.join(' ')}`,
     cwd: REPO_ROOT,
     url: `http://127.0.0.1:${entry.port}/healthz`,

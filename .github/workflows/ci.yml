@@ -94,3 +94,41 @@ jobs:
             e2e/playwright-report
             e2e/test-results
           retention-days: 7
+
+  engines:
+    name: e2e (firefox and webkit smoke)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+          cache: pip
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: e2e/package-lock.json
+      - run: pip install -e .
+      - working-directory: e2e
+        run: npm ci
+      - name: Cache the browsers
+        uses: actions/cache@v6
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-engines-${{ runner.os }}-${{ hashFiles('e2e/package-lock.json') }}
+      - working-directory: e2e
+        run: npx playwright install --with-deps firefox webkit
+      - name: Smoke subset on Firefox, WebKit and WebKit with an iPhone 13 profile, no retries
+        working-directory: e2e
+        run: npx playwright test -c playwright.smoke.config.ts
+      - name: Upload the report and the traces
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: playwright-smoke-report
+          path: |
+            e2e/playwright-report-smoke
+            e2e/test-results-smoke
+          retention-days: 7
