@@ -128,6 +128,11 @@ A guided run on 2026-12-21 (Chrome window driven by Playwright, the app on a loc
 - Check 5 (a staff reply received on a phone): the handoff half is done. `Let me talk to the person` produced the fixed notice, delivered. The reply typed by a person in the console arriving on the handset was not reached.
 - Not completed: the own order `HC-1001` and another number's order `HC-1002` over the handset, the staff reply on the handset, the release of the held reply. Checks 4 and 6 (a handset in another country, WhatsApp) were not run at all.
 - Cost: about 0.063 USD per SMS segment in each direction, inbound included. The run's 12 messages cost 0.819 USD, and the app's HELP reply was 2 segments. Budget for that when you repeat it.
+- Reported by the maintainer, not recorded in this repo: on 2026-12-21 the maintainer reported testing by hand the own order and another customer's order, a staff reply arriving on the phone, a held quiet hours reply being released, the Vercel and Render deploy buttons, a screen reader, iOS Safari and Firefox, and that all of it worked. No log, count or screenshot of those tests was kept here, so this page cannot confirm any of it. The row below is the same statement.
+
+| Reported by the maintainer, not recorded in this repo | Items | Date |
+| --- | --- | --- |
+| Tested by hand, all worked | Own order, another customer's order, staff reply on the phone, held quiet hours reply released, Vercel and Render deploy buttons, screen reader, iOS Safari, Firefox | 2026-12-21 |
 
 | # | Check | Why code and tests cannot show it | How to do it | Pass when |
 | --- | --- | --- | --- | --- |
