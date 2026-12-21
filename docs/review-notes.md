@@ -173,3 +173,5 @@ Cost: about 0.063 USD per SMS segment in each direction (an inbound text is bill
 
 README, `docs/manual-test-plan.md`, `docs/limitations.md`, `docs/going-live.md` and `docs/try-it-live.md` record the session. No phone number, account id, webhook id or contact id is written anywhere in the tree.
 
+
+Found by the 2026-12-21 live handset run and fixed: `webhook register` built its idempotency key from the address alone, and Sent replays the stored answer for a repeated key. A register, a delete and a register of the same address returned the id and secret of the deleted webhook, saved that secret, and no webhook existed at Sent. The key is now unique per run (an ambiguous failure still retries under the same key), and the command lists the webhooks after creating one and fails if the new id is not there. Tests: `test_registering_again_after_a_delete_makes_a_webhook_that_exists` and `test_register_fails_loudly_when_the_created_webhook_is_not_in_the_list` in `tests/test_cli.py`.

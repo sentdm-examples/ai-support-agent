@@ -26,6 +26,7 @@ This is an example. These are the gaps a reader should know before running it fo
 - A person who texts STOP, HELP or START gets Sent's own text as well as the app's. HELP therefore reaches the handset twice, once from the app and once from Sent.
 - Every SMS costs about 0.063 USD per segment in each direction, and an inbound text is billed too. A longer reply is more than one segment, for example the help text is 2.
 - Sent's own compliance replies (to START, STOP and HELP) are not in the thread. They were seen arriving on the handset on 2026-12-21.
+- On 2026-12-21 the live handset run found that `webhook register` could report a webhook that did not exist: Sent replays the stored answer for a repeated idempotency key, and the key was made from the address alone. It is fixed (a key per run, and a check that the new id is in Sent's list), see [review-notes.md](review-notes.md).
 - Only SMS, WhatsApp and RCS texts as Sent reports them are handled. MMS is treated as SMS.
 
 ## About operations

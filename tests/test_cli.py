@@ -226,6 +226,42 @@ def test_registering_after_a_lost_answer_reuses_the_key_and_gets_the_same_secret
     assert env_file.read_text() == f"WEBHOOK_SECRET={mock.webhooks[0].signing_secret}\n"
 
 
+def test_registering_again_after_a_delete_makes_a_webhook_that_exists(
+    mock: MockSent, tmp_path: Path, env_file: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """Found live on 2026-12-21: Sent replays the stored answer for a repeated key, so a register, a delete and a
+    register again returned the id and secret of the deleted webhook, and no webhook existed."""
+    settings = make_settings(mock, tmp_path)
+    assert run(settings, "webhook", "register", "https://bot.example.com", capsys=capsys, env_file=env_file)[0] == 0
+    first_id = mock.webhooks[0].id
+    assert run(settings, "webhook", "delete", "https://bot.example.com", capsys=capsys)[0] == 0
+    assert mock.webhooks == []
+    code, out, _ = run(settings, "webhook", "register", "https://bot.example.com", capsys=capsys, env_file=env_file)
+    assert code == 0
+    assert [h.endpoint_url for h in mock.webhooks] == ["https://bot.example.com/webhooks/sent"]
+    assert mock.webhooks[0].id != first_id
+    assert env_file.read_text() == f"WEBHOOK_SECRET={mock.webhooks[0].signing_secret}\n"
+    assert "Webhook registered" in out
+
+
+def test_register_fails_loudly_when_the_created_webhook_is_not_in_the_list(
+    mock: MockSent, tmp_path: Path, env_file: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    class Vanishing(cli.SentAdmin):
+        def create_webhook(self, *args: Any, **kwargs: Any) -> Any:
+            result = super().create_webhook(*args, **kwargs)
+            mock.webhooks.clear()
+            return result
+
+    settings = make_settings(mock, tmp_path)
+    admin = Vanishing(settings.sent_dm_api_key, sandbox=False, base_url=settings.sent_base_url)
+    code = cli.run_webhook_register(admin, "https://bot.example.com", env_file)
+    err = capsys.readouterr().err
+    assert code == 1
+    assert "but it is not in the list of webhooks" in err
+    assert not env_file.exists()
+
+
 @pytest.mark.parametrize("address", ["http://bot.example.com", "ftp://bot.example.com", "bot.example.com"])
 def test_a_webhook_address_that_is_not_https_is_refused(
     mock: MockSent, tmp_path: Path, env_file: Path, address: str, capsys: pytest.CaptureFixture[str]

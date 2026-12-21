@@ -217,11 +217,10 @@ def run_webhook_register(admin: SentAdmin, address: str, env_file: Path, *, inhe
             "Sent shows the signing secret only when it creates a webhook. Keep the WEBHOOK_SECRET saved at that time."
         )
         return 0
-    # The key follows the request, so a repeat with another setting is not answered from the first request's record.
-    key = (
-        "ai-support-agent-webhook-"
-        + hashlib.sha256((endpoint + ("|inheritable" if inheritable else "")).encode()).hexdigest()[:24]
-    )
+    # One key per invocation: an ambiguous failure retries under the same key, but a later run must not be answered
+    # from the record of an earlier one. Sent replays the stored answer for a repeated key, so after a delete a key
+    # made from the endpoint alone returned the id and secret of the deleted webhook.
+    key = f"ai-support-agent-webhook-{uuid.uuid4().hex}"
     try:
         hook, secret = admin.create_webhook(
             WEBHOOK_NAME, endpoint, WEBHOOK_EVENTS, idempotency_key=key, inheritable=inheritable
@@ -232,6 +231,13 @@ def run_webhook_register(admin: SentAdmin, address: str, env_file: Path, *, inhe
         hook, secret = admin.create_webhook(
             WEBHOOK_NAME, endpoint, WEBHOOK_EVENTS, idempotency_key=key, inheritable=inheritable
         )
+    if not any(listed.id == hook.id for listed in admin.list_webhooks()):
+        print(
+            f"Sent returned id {hook.id} but it is not in the list of webhooks, so nothing was saved. "
+            "Run the command again and check the Sent dashboard.",
+            file=sys.stderr,
+        )
+        return 1
     set_env_value("WEBHOOK_SECRET", secret, env_file)
     print(f"Webhook registered: {hook.endpoint_url}")
     if inheritable:
