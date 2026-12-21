@@ -2,7 +2,7 @@
 
 Run the offline smoke test (10 minutes, no account), then the live test with your own Sent account and phone (about 30 minutes, costs money), then the checks that only a person can make. The code and its tests cannot show that a text reached a handset or that a carrier stopped on STOP. This page says which checks those are and how to make them.
 
-What was already checked, and what was not, is in the README table [What was tested](../README.md#what-was-tested). This page does not repeat it. It is the list of what is left. One handset session was run on 2026-12-21 (see [Part 3](#part-3-what-only-a-person-can-verify) and the README table). Every check below that the session did not reach is still open.
+What was already checked, and what was not, is in [testing-record.md](testing-record.md). This page does not repeat it. It is the list of what is left. One handset session was run on 2026-12-21 (see [Part 3](#part-3-what-only-a-person-can-verify) and [testing-record.md](testing-record.md)). Every check below that the session did not reach is still open.
 
 ## What you need
 

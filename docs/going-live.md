@@ -109,7 +109,7 @@ Dated 2026-12-16, on the author's computer:
 - The console was clicked through in a browser: sign in, the four thread tabs, take, reply, hand back, Readiness (check again), Orders and sign out, with no page errors.
 - The Sent MCP server's tool list (37 tools) was read with the account's API key, and one existing contact was read through `mcp-example`. Both are read only, see [mcp](mcp.md#what-was-run).
 
-Dated 2026-12-17, a dry run with a real Sent account and a real ngrok address, with no handset (the record is in the README table and in [try-it-live](try-it-live.md#what-was-run-for-this-guide)):
+Dated 2026-12-17, a dry run with a real Sent account and a real ngrok address, with no handset (the record is in [testing-record.md](testing-record.md) and in [try-it-live](try-it-live.md#what-was-run-for-this-guide)):
 
 - `doctor`, `templates` (the template already existed, so nothing was created) and the number list ran against the account.
 - `webhook register` created a real webhook, and `webhook delete` removed it afterwards. Sent's `webhook test` event reached the app through ngrok, passed the signature check and answered 200.
