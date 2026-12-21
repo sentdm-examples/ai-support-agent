@@ -8,7 +8,7 @@ Put the model behind one small interface and test the code around it with a scri
 | --- | --- | --- | --- |
 | The test suite | `pytest -q` | The code limits hold when the model is hostile. A scripted fake model plays the attacker (`tests/fakes.py`, `tests/test_injection.py`) | How a real model behaves |
 | The offline demo | `python scripts/demo.py` | The real app, the console and eight seeded threads, with a rule based stand in for the model | Anything about language models. The stand in matches words |
-| The browser tests | `cd e2e && npm ci && npx playwright install chromium && npm run e2e` | The console and the demo settings in Chrome, at desktop and phone size | Firefox and Safari, which are not tested |
+| The browser tests | `cd e2e && npm ci && npx playwright install chromium && npm run e2e` | The console and the demo settings in Chrome, at desktop and phone size | The full suite runs on Chrome only. Firefox and WebKit run a 5 test smoke subset with `npm run e2e:smoke`. A real iPhone and a screen reader were not tested |
 
 The README gives the current test counts and the date. The dated record of what ran is in [testing-record.md](testing-record.md).
 
