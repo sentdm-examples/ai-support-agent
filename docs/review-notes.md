@@ -121,7 +121,7 @@ The offline demo (`python scripts/demo.py`, fictional Harbor Coffee data, offlin
 
 `e2e/` drives the console in Chrome against `python scripts/demo.py` with its offline stand in model and mock Sent. The config starts seven copies of the demo on fixed ports, each with a state that is new each run. `npm run e2e` runs everything, `npm run e2e:headed` runs desktop Chromium slowly so a person can watch. CI job `e2e` runs the whole suite in 2 minutes 11 seconds.
 
-**Browser tests run on Chrome (Chromium) only, by the owner's decision. Firefox and Safari are not tested.**
+**The full browser suite runs on Chrome (Chromium). At the time of this note Firefox and Safari were not tested. Since 2026-12-21 Firefox and WebKit run a smoke subset in CI, see testing-record.md.**
 
 **Result on head d5cb88d (CI, 2026-12-21): 304 passed, 0 failed, 0 flaky.** Desktop Chromium 166 (13 on the seeded demo, 153 on fresh customers and demos with other settings) and Chromium at 390 by 844 phone size 138 (13 and 125). All checks are green on this head: `check`, `mcp-example`, `e2e`, CodeQL (0 open code scanning alerts for the PR head) and dependency review.
 
@@ -150,7 +150,7 @@ Demo options added for this (`scripts/demo.py`): `--port`, `--mock-port`, `--set
 
 ### Still unverified
 
-A text on a real handset, a real hold and release on a real sender, WhatsApp on a real number and a real model are unchanged (see `docs/manual-test-plan.md`). The offline model is a rule based stand in, so the prompt injection tests show the code around a model and not a model: `scripts/live_model_check.py` stays a manual step that needs a funded key. Firefox and Safari are not tested, by the owner's decision. Unit tests: 1366 passed on SQLite locally; CI `check` also runs them on Postgres 17. The offline demo still shows 8 of 9 on the live checklist, as documented.
+A text on a real handset, a real hold and release on a real sender, WhatsApp on a real number and a real model are unchanged (see `docs/manual-test-plan.md`). The offline model is a rule based stand in, so the prompt injection tests show the code around a model and not a model: `scripts/live_model_check.py` stays a manual step that needs a funded key. At that time Firefox and Safari were not tested. Unit tests: 1366 passed on SQLite locally; CI `check` also runs them on Postgres 17. The offline demo still shows 8 of 9 on the live checklist, as documented.
 
 ### Update 2026-12-21: live handset session
 

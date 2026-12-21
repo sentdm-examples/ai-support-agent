@@ -116,7 +116,7 @@ The TypeScript client calls only a read only list (`contacts.list`, `contacts.me
 ## What was tested
 
 - Checks: `ruff`, `ruff format --check`, `mypy --strict` and the prose check pass, and `pytest` runs 1368 tests with no key (SQLite and Postgres 17), 2026-12-21.
-- Browser tests: 304 Playwright tests drive the console on the offline demo, in Chrome (Chromium) at desktop and phone size, in CI on every push. Firefox and Safari are not tested.
+- Browser tests: 314 Playwright tests drive the console on the offline demo, in Chrome (Chromium) at desktop and phone size, in CI on every push, with axe accessibility scans and ARIA snapshots (an automated scan, not a screen reader session). Firefox and WebKit run a 5 test smoke subset in CI, and WebKit with an iPhone 13 profile approximates Safari on iOS but is not a real iPhone.
 - CI is green on the PR head: `check`, `e2e`, `mcp-example`, CodeQL and dependency review, with 0 open code scanning alerts.
 - Live phone run, 2026-12-21: one real handset, the real Sent test account and a real model. A signed webhook, a model answer, the handoff notice, HELP, STOP, START, the country rule and delivery receipts worked. Own order, another number's order, a staff reply on the phone and a held reply release were not reached live.
 - Real model check, 26 ordinary and hostile texts: 0 invariant failures.
@@ -251,7 +251,7 @@ The config starts seven copies of `python scripts/demo.py` on fixed ports (4300 
 - The customer's text, recent messages and order results go to the model provider you choose.
 - On Vercel there is no timer. A held text goes out at the next request, or when a cron job calls `/api/cron/flush`.
 - Sent did not record inbound WhatsApp from the test handset; reason unknown.
-- Not tested: the Vercel and Render buttons (they work only after the merge), a screen reader, iOS Safari and Firefox.
+- Not tested: the Vercel and Render buttons (they work only after the merge), a screen reader session (VoiceOver was not run) and a real iPhone.
 
 [docs/limitations.md](docs/limitations.md) has the full list.
 
