@@ -110,10 +110,17 @@ def test_the_webhook_secret_is_read_under_either_name() -> None:
 
 
 @pytest.mark.parametrize(
-    ("value", "hops"), [("", 0), ("false", 0), ("0", 0), ("true", 1), ("2", 2), ("yes", 1), ("weird", 1)]
+    ("value", "hops"), [("", 0), ("false", 0), ("0", 0), ("true", 1), ("yes", 1), ("1", 1), ("2", 2), ("10", 10)]
 )
 def test_trust_proxy_counts_hops(value: str, hops: int) -> None:
     assert load_settings({**GOOD, "TRUST_PROXY": value}).proxy_hops == hops
+
+
+@pytest.mark.parametrize("value", ["banana", "99", "-1", "2.5"])
+def test_an_unusable_trust_proxy_is_refused_when_settings_load(value: str) -> None:
+    with pytest.raises(ConfigError) as caught:
+        load_settings({**GOOD, "TRUST_PROXY": value})
+    assert caught.value.problems == ["TRUST_PROXY: use true, false or a number of proxy hops from 1 to 10"]
 
 
 def test_warnings_never_contain_a_secret() -> None:

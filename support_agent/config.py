@@ -17,11 +17,15 @@ from pydantic_settings import BaseSettings, PydanticBaseSettingsSource, Settings
 MIN_ADMIN_LENGTH = 10
 MIN_SESSION_SECRET_LENGTH = 16
 MAX_STAFF_NAME_LENGTH = 60
+MAX_PROXY_HOPS = 10
 DEFAULT_DATABASE_PATH = "data/support.db"
 COUNTRY_CODE = re.compile(r"\+?[1-9][0-9]{0,3}")
 LOOPBACK_HOSTS = frozenset({"127.0.0.1", "::1", "localhost"})
 QUIET_HOURS_PATTERN = re.compile(r"(\d{1,2}):(\d{2})-(\d{1,2}):(\d{2})")
 OFF_WORDS = frozenset({"off", "none", "never"})
+PROXY_OFF = frozenset({"", "false", "0", "no", "off"})
+PROXY_ON = frozenset({"true", "yes", "on"})
+PROXY_HOPS_PATTERN = re.compile(r"[0-9]{1,2}")
 REPO_ROOT = Path(__file__).resolve().parent.parent
 LLM_PROVIDERS = ("anthropic", "openai", "offline")
 DEFAULT_MODELS = {"anthropic": "claude-haiku-4-5", "openai": "gpt-4.1", "offline": "offline-rules"}
@@ -48,6 +52,18 @@ def normalize_database_url(url: str) -> str:
     if url.startswith("postgresql://"):
         return "postgresql+psycopg://" + url.removeprefix("postgresql://")
     return url
+
+
+def parse_proxy_hops(value: str) -> int:
+    """How many proxy hops to believe. Anything but a switch or a whole number is refused, never guessed."""
+    text = value.strip().lower()
+    if text in PROXY_OFF:
+        return 0
+    if text in PROXY_ON:
+        return 1
+    if PROXY_HOPS_PATTERN.fullmatch(text) and 0 < int(text) <= MAX_PROXY_HOPS:
+        return int(text)
+    raise ValueError(f"use true, false or a number of proxy hops from 1 to {MAX_PROXY_HOPS}")
 
 
 def parse_quiet_hours(value: str) -> tuple[time, time] | None:
@@ -240,6 +256,12 @@ class Settings(BaseSettings):
             raise ValueError(f"must be at most {MAX_STAFF_NAME_LENGTH} characters")
         return value
 
+    @field_validator("trust_proxy")
+    @classmethod
+    def _trust_proxy(cls, value: str) -> str:
+        parse_proxy_hops(value)
+        return value
+
     @property
     def tz(self) -> ZoneInfo:
         return ZoneInfo(self.business_timezone)
@@ -268,12 +290,7 @@ class Settings(BaseSettings):
 
     @property
     def proxy_hops(self) -> int:
-        value = self.trust_proxy.strip().lower()
-        if value in {"", "false", "0", "no", "off"}:
-            return 0
-        if value in {"true", "yes", "on"}:
-            return 1
-        return int(value) if value.isascii() and value.isdigit() else 1
+        return parse_proxy_hops(self.trust_proxy)
 
     @property
     def signing_secret(self) -> str:
