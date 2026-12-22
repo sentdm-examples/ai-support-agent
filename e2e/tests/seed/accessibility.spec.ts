@@ -16,6 +16,11 @@ test.describe('the seeded threads', () => {
     await expectAccessible(page);
   });
 
+  test('a thread the assistant holds passes the axe scan', async ({ page }) => {
+    await openThread(page, '+14155550103', 'bot');
+    await expectAccessible(page);
+  });
+
   test('a waiting thread passes the axe scan', async ({ page }) => {
     await openThread(page, '+14155550110', 'waiting');
     await expectAccessible(page);

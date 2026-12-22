@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import importlib
+import json
 import logging
 from pathlib import Path
 
@@ -231,3 +232,9 @@ def test_the_static_files_are_served_from_the_package_by_the_lazy_entry(tmp_path
     client = client_of(LazyApp(Counted(environment(tmp_path), require_postgres=False)))
     assert client.get("/static/js/app.js").status_code == 200
     assert client.get("/login").status_code == 200
+
+
+def test_vercel_json_names_the_framework_so_a_project_with_the_other_preset_still_builds() -> None:
+    config = json.loads((REPO_ROOT / "vercel.json").read_text(encoding="utf-8"))
+    assert config["framework"] == "fastapi"
+    assert "app.py" in config["functions"]

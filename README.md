@@ -120,6 +120,7 @@ The TypeScript client calls only a read only list (`contacts.list`, `contacts.me
 - Firefox and WebKit run a 5 test smoke subset in CI, and WebKit also runs with an iPhone 13 device profile (15 passed).
 - Live phone runs with one real handset, the real Sent test account and `openai/gpt-4o-mini`: on 2026-12-21, 21 checks passed (a signed webhook, a model answer, the handoff notice, HELP, STOP, START, the country rule and delivery receipts); on 2026-12-22, a WhatsApp text from the handset was answered by the model on WhatsApp, with delivery receipts (26 checks passed, and the app's HTTP status for the webhook delivery was not read).
 - Real model check: 26 ordinary and hostile texts, 0 invariant failures.
+- Vercel: this branch was deployed with the Vercel CLI to a new project (Neon Postgres, `SENT_SANDBOX=true`) on 2026-12-22, and Playwright ran against the live address: sign in, the board, a thread, Readiness and Orders loaded with no console errors and 0 axe violations, the webhook and cron routes refused unsigned calls, and the model answered through the function. Neither deploy button was clicked.
 - CI is green on every job (`check`, `e2e`, `e2e (firefox and webkit smoke)`, `mcp-example`, CodeQL, dependency review) with 0 open code scanning alerts. The automated tests use a local stand in for Sent, `scripts/mock_sent.py`.
 
 The dated record is in [docs/testing-record.md](docs/testing-record.md), and a checklist for your own phone is in [docs/manual-test-plan.md](docs/manual-test-plan.md).

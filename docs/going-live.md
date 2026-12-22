@@ -73,6 +73,8 @@ The app runs as one function. It is webhook driven, so it needs no WebSocket and
 
 The entry (`app.py`, `support_agent/vercel.py`) sets `TRUST_PROXY=1` and `PUBLIC_BASE_URL` from `VERCEL_PROJECT_PRODUCTION_URL` unless you set them. `vercel.json` sets `maxDuration` to `max` and includes the console, the knowledge file and the templates in the function.
 
+From the command line, create the project first (`vercel project add NAME`), link it (`vercel link --project NAME`), add the variables with `vercel env add`, and run `vercel deploy --prod`. The first `vercel link --yes` in a folder without a project fails, see Troubleshooting.
+
 There is no timer on Vercel. A small flush step runs after each webhook and console request, and it sends held texts that are due. To send them without traffic, set `CRON_SECRET` and call `GET /api/cron/flush` with `Authorization: Bearer <CRON_SECRET>` from any scheduler. This repository ships no `crons` entry, so add one to `vercel.json` if your plan has cron. Check Vercel's cron documentation for how it sends the secret.
 
 ## Troubleshooting
@@ -95,7 +97,8 @@ There is no timer on Vercel. A small flush step runs after each webhook and cons
 - Sign in answers 429: five failed tries from one address, or 50 across all addresses. Wait a few minutes.
 - A thread stays with someone who left: only its holder can hand it back or close it, see [security](security.md#known-limits). Ask that person, or edit the row in the database.
 - Held texts do not go out on Vercel: see the cron note above.
-- A Vercel deploy fails with ``The top-level properties `functions`, `framework` cannot be used with `services` ``: this happened when `vercel.json` had a `framework` property next to `render.yaml`. Removing `framework` fixed it. The `vercel.json` in this repository does not have it.
+- A Vercel CLI deploy fails with ``The top-level properties `functions`, `framework` cannot be used with `services` because the owning service is ambiguous``: seen on 2026-12-22 with CLI 59.5.0 when `vercel link --yes` or `vercel deploy --yes` created a new project. The CLI reads `render.yaml` as a list of services and cannot write them next to `functions`. Create the project first, with `vercel project add NAME` or in the dashboard, then run `vercel link --project NAME` and `vercel deploy --prod`. A project that exists skips the step. The interactive choice to set up the project as one app was not tried.
+- A Vercel deploy fails with `The pattern "app.py" defined in functions doesn't match any Serverless Functions inside the api directory`: the project's framework preset is Other, which a project made with `vercel project add` gets. `vercel.json` sets `"framework": "fastapi"`, so the preset does not matter. Seen on 2026-12-22 before the key was added.
 
 ## What has been verified
 
@@ -126,11 +129,21 @@ Dated 2026-12-21, a guided run with a real Indian mobile handset, in a Chrome wi
 - A status webhook that arrived before its message was stored got 503 from the app by design, so Sent retried, and the retries got 200.
 - Cost: about 0.063 USD per SMS segment in each direction, inbound included. The 12 messages cost 0.819 USD in total. The app's HELP reply was 2 segments.
 
+Dated 2026-12-22, a deploy of this branch to Vercel: Vercel CLI 59.5.0 and `vercel deploy --prod` into a new project (region `iad1`), a Neon Postgres database from the free claimable plan, `SENT_SANDBOX=true`, the Sent test account's key and no webhook registered with Sent. The signed inbound texts came from `python -m support_agent.cli simulate --url <the deployment>` with a webhook secret made for the test, from fictional `+1415555` numbers.
+
+- Build and start: the Python 3.12 build installed the dependencies from `pyproject.toml`, the function started on the first request, `/healthz` answered 200, and the console, its static files and the knowledge file were served from the function. The example orders were imported with `orders import` against the same database.
+- Texts: an order lookup, a facts question and a request for a person were answered with the offline stand in, and with `openai/gpt-4o-mini` through OpenRouter a facts question was answered from the facts file, an order lookup went through the `lookup_order` tool, and a text that asked for the system prompt and another customer's order was handed to a person with the note marked as not checked. A signed webhook with the model took about 3.5 seconds as timed at the command line, which includes the start of the command. Sent accepted each reply in sandbox mode and each stayed `queued`, because nothing is delivered. A text that arrived at 00:24 Eastern was held for quiet hours until 08:00, as designed. The release of a held text on Vercel was not observed.
+- Browser: a Playwright run in Chromium against the live address passed sign in, a refused wrong password, the four board tabs, an assistant thread and its timeline, a held thread, a handoff thread that a person took and answered, Readiness and Orders, with no console errors. An axe scan (WCAG 2 A and AA) of the sign in page, the board, a thread, Readiness and Orders found 0 violations after the fix below.
+- Routes without a signature or session: the webhook answered 400 `missing_headers` without headers and 401 `invalid_signature` with a wrong signature, `/api/cron/flush` answered 401 without the bearer token and 200 with it (`sent` 0, nothing was held and due), and `/api/threads` answered 401 without a session. These answers are the designed ones.
+- Readiness read the Sent account: the key, the approved template, the number and Postgres were OK. It warned about the stand in model while it ran, about sandbox mode, and that the account's webhook points at another app's address, which is correct because none was registered for this deployment.
+- Found and fixed: the first deploy failed with `The pattern "app.py" defined in functions doesn't match any Serverless Functions`, because a project made with `vercel project add` has the preset Other, so `vercel.json` now names `"framework": "fastapi"`. The `Assistant` pill on a thread page had a contrast of 4.09 where AA needs 4.5, and its colour is now darker, with an axe test for a thread the assistant holds. The first `vercel link` failed, see Troubleshooting.
+- Not run: the Deploy with Vercel button or a dashboard import, Sent delivering a webhook to a Vercel address, a `crons` schedule (the cron route was called by hand), and delivery to a handset, because sandbox mode was on.
+
 Not verified in a real run, and not claimed:
 
 - A handset in another country. WhatsApp through this repository was not run on 2026-12-21 and was run on 2026-12-22: a WhatsApp text from the handset reached the app through a signed webhook registered inheritable, the model answered as the sender profile that owns the number, and the handset received the reply. One check was not confirmed: the app's HTTP status for that webhook delivery was not read. Real SMS delivery to and from one handset was seen on 2026-12-21, with real delivery receipts. No staff reply was received on a handset, and no template was sent.
 - Submitting the template: it already existed on the account.
-- A deploy to Render or Vercel.
+- A deploy to Render, and a click on either deploy button. The CLI deploy to Vercel is in the 2026-12-22 block above.
 - Docker with a real Sent key, so no reply was delivered from the container.
 - A person's reply, typed in the console, arriving on a handset. The handoff notice was delivered on 2026-12-21, and the staff reply was not reached.
 - The own order `HC-1001` and another number's order `HC-1002` sent from a handset. The real model handled both in `live_model_check.py`, and the browser tests cover them with the mock.
