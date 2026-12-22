@@ -15,7 +15,7 @@ This is an example. These are the gaps a reader should know before running it fo
 - A customer who writes in a language the facts do not cover can get a reply in that language, translated by the model. Nothing checks the translation.
 - A refund request is checked for an amount only in the text that holds the refund word, not across several texts.
 - The offline stand in model is a handful of rules and not a language model. The browser tests drive it with prompt injections and order lookup attacks, and they show that the code around a model holds: the lookup is bound to the signed number, the reply check runs and guessing ends at a person. They say nothing about how a real model answers such a text. That is what `scripts/live_model_check.py` is for, and it needs a funded key, so it is not part of the browser tests.
-- The full browser suite runs on Chrome (Chromium) only. Firefox and WebKit run a smoke subset of 5 tests in CI, and WebKit with an iPhone 13 profile approximates Safari on iOS but is not a real iPhone. Accessibility is an automated axe scan plus accessible name checks, not a screen reader session.
+- The full browser suite runs on Chrome (Chromium) only. Firefox and WebKit run a smoke subset of 5 tests in CI, and WebKit with an iPhone 13 profile approximates Safari on iOS but is not a real iPhone. Accessibility in CI is an automated axe scan plus accessible name checks. The maintainer reported on 2026-12-22 that the deployed demo was opened on an iPhone in Safari (model and iOS version not recorded) and checked with VoiceOver on a Mac, with no problems found. There is no log of that check.
 - A text that Sent refuses with 429 is retried by the flush job every minute, with no `Retry-After` and no backoff, for as long as Sent keeps refusing. A reply can therefore arrive late. A text that nothing has tried for an hour is marked failed.
 - Quiet hours are read in `BUSINESS_TIMEZONE` for every customer. A customer in another zone is held by the shop's clock: with a shop in New York, a reply at 18:30 in Los Angeles is held until 08:00 Eastern, which is 05:00 there. Sent applies its own gate in the recipient's zone as well. The app has no table that maps a number to a zone, so this is not fixed. `tests/test_windows.py` pins the behavior, and the issue is tracked as sentdm-examples/two-way-support-bot#10.
 
@@ -41,7 +41,7 @@ This is an example. These are the gaps a reader should know before running it fo
 
 ## What was not tested
 
-- Not tested: the Vercel and Render buttons (they work only after the merge), a screen reader session (VoiceOver, NVDA and JAWS were not run), a real iPhone, a handset in a third country or a US handset.
+- Not tested: the Vercel and Render buttons (they work only after the merge), NVDA, JAWS and TalkBack, other iOS versions, a handset in a third country or a US handset.
 - WhatsApp round trip: one text and one model answer ran live on 2026-12-22. A closed window template reply has not run live. The offline browser tests cover it against the mock Sent, which does not show delivery to a handset.
 - WhatsApp inbound reaches the app only when the webhook is inheritable and the number belongs to a child sender profile (see [the page on WhatsApp replies](why-do-my-whatsapp-replies-not-show-up-in-the-inbox.md)). `doctor` warns when it is not.
 - No Docker run reached Sent: the container ran with the offline model and no Sent key.
