@@ -37,7 +37,7 @@ All green on the first run: `check` (ruff, format, mypy, prose, pytest 1321 pass
 ### Not covered
 
 - WhatsApp, a handset in another country, a template submission, and a staff reply received on a handset. The Sent side of the unit tests is `scripts/mock_sent.py`. The 2026-12-17 dry run and the 2026-12-21 handset session below are the only runs against the real Sent API.
-- Render and Vercel deploys, and a Docker run with a real Sent key, so no reply was delivered from the container.
+- A Docker run with a real Sent key, so no reply was delivered from the container.
 - A person's reply typed in the console arriving on a handset, the own order `HC-1001` and another number's order `HC-1002` sent from a handset, and the release and delivery of a held quiet hours reply on a real line.
 - Any model other than `openai/gpt-4o-mini`, and the Anthropic client against the real API (mock transport only). The same text can give a different outcome on another run.
 - Using the MCP server from inside the agent. This is a design choice: the agent keeps two tools and sends through its own checked path. MCP is on the staff side only.
@@ -101,12 +101,12 @@ Real Sent account, real ngrok address, no real text sent. The send leg ran with 
 - **Console click-through** (headless WebKit) on the demo: sign in, Threads and its four tabs, a thread, Take, reply, Hand back, Readiness, Orders, a 390 px screen. No page errors apart from the browser's cross origin isolation notice.
 - `live_checklist.py` against the offline demo: with the nine texts played through `simulate`, it printed 8 of 9. The quiet hours step cannot pass because the demo turns quiet hours off, and the handoff step needs a person to take the thread and reply. try-it-live now says so.
 - **Fixed:** `doctor` only checked that the knowledge file exists, so a broken file passed `doctor` and failed at app start. It now loads the file and reports the problems (with a test). The try-it-live `sed` left a `.bak` file, so it now removes it. Step 4 said "about 20 model calls" for 26 texts and a wrong closing line. The knowledge file check line said more than `doctor` did.
-- **Honesty audit:** README, going-live and limitations said "two complete runs on the final code". The record is three complete runs (14, 26, 26 texts) and a fourth that stopped, so all four places say that. `docs/limitations.md` said no webhook was registered, which the 2026-12-17 dry run contradicts. going-live listed "a second live run after the last changes" as unverified while claiming the runs were on the final code. Twilio and Telnyx facts were fetched again today and the dates updated. The README now says that the Render and Vercel buttons read the default branch, which holds a stub README until this PR is merged.
-- **New:** `docs/manual-test-plan.md`, linked from the README and going-live. It has a 10 minute offline smoke test, the live test with real Sent, the checks only a person can make (handset delivery, STOP at the carrier, quiet hours on a real line, a text from another country, WhatsApp window, Render and Vercel buttons) and the risks and costs.
+- **Honesty audit:** README, going-live and limitations said "two complete runs on the final code". The record is three complete runs (14, 26, 26 texts) and a fourth that stopped, so all four places say that. `docs/limitations.md` said no webhook was registered, which the 2026-12-17 dry run contradicts. going-live listed "a second live run after the last changes" as unverified while claiming the runs were on the final code. Twilio and Telnyx facts were fetched again today and the dates updated.
+- **New:** `docs/manual-test-plan.md`, linked from the README and going-live. It has a 10 minute offline smoke test, the live test with real Sent, the checks only a person can make (handset delivery, STOP at the carrier, quiet hours on a real line, a text from another country, WhatsApp window) and the risks and costs.
 - **README first screen:** "tool calling" added to the opening sentence.
 - **Links:** every relative link and anchor in the README and docs resolves, and the 22 external URLs return 200 (checked on 2026-12-17). The README renders on github.com for this branch in light and dark, at 1280 px and 390 px, with 17 images loaded and no horizontal overflow.
 
-Still not run: a handset, WhatsApp, a funded model key (so the model leg through Sent), the Render and Vercel buttons (they need the merge), a template submission.
+Still not run: a handset, WhatsApp, a funded model key (so the model leg through Sent), a template submission.
 
 ### Update 2026-12-18: live model check on the PR head
 

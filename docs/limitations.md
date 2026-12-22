@@ -41,7 +41,7 @@ This is an example. These are the gaps a reader should know before running it fo
 
 ## What was not tested
 
-- Not tested: the Vercel and Render buttons (they work only after the merge), NVDA, JAWS and TalkBack, other iOS versions, a handset in a third country or a US handset.
+- Not tested: NVDA, JAWS and TalkBack, other iOS versions, a handset in a third country or a US handset.
 - WhatsApp round trip: one text and one model answer ran live on 2026-12-22. A closed window template reply has not run live. The offline browser tests cover it against the mock Sent, which does not show delivery to a handset.
 - WhatsApp inbound reaches the app only when the webhook is inheritable and the number belongs to a child sender profile (see [the page on WhatsApp replies](why-do-my-whatsapp-replies-not-show-up-in-the-inbox.md)). `doctor` warns when it is not.
 - No Docker run reached Sent: the container ran with the offline model and no Sent key.

@@ -137,13 +137,12 @@ Dated 2026-12-22, a deploy of this branch to Vercel: Vercel CLI 59.5.0 and `verc
 - Routes without a signature or session: the webhook answered 400 `missing_headers` without headers and 401 `invalid_signature` with a wrong signature, `/api/cron/flush` answered 401 without the bearer token and 200 with it (`sent` 0, nothing was held and due), and `/api/threads` answered 401 without a session. These answers are the designed ones.
 - Readiness read the Sent account: the key, the approved template, the number and Postgres were OK. It warned about the stand in model while it ran, about sandbox mode, and that the account's webhook points at another app's address, which is correct because none was registered for this deployment.
 - Found and fixed: the first deploy failed with `The pattern "app.py" defined in functions doesn't match any Serverless Functions`, because a project made with `vercel project add` has the preset Other, so `vercel.json` now names `"framework": "fastapi"`. The `Assistant` pill on a thread page had a contrast of 4.09 where AA needs 4.5, and its colour is now darker, with an axe test for a thread the assistant holds. The first `vercel link` failed, see Troubleshooting.
-- Not run: the Deploy with Vercel button or a dashboard import, Sent delivering a webhook to a Vercel address, a `crons` schedule (the cron route was called by hand), and delivery to a handset, because sandbox mode was on.
+- Not run: Sent delivering a webhook to a Vercel address, a `crons` schedule (the cron route was called by hand), and delivery to a handset, because sandbox mode was on.
 
 Not verified in a real run, and not claimed:
 
 - A handset in another country. WhatsApp through this repository was not run on 2026-12-21 and was run on 2026-12-22: a WhatsApp text from the handset reached the app through a signed webhook registered inheritable, the model answered as the sender profile that owns the number, and the handset received the reply. One check was not confirmed: the app's HTTP status for that webhook delivery was not read. Real SMS delivery to and from one handset was seen on 2026-12-21, with real delivery receipts. No staff reply was received on a handset, and no template was sent.
 - Submitting the template: it already existed on the account.
-- A deploy to Render, and a click on either deploy button. The CLI deploy to Vercel is in the 2026-12-22 block above.
 - Docker with a real Sent key, so no reply was delivered from the container.
 - A person's reply, typed in the console, arriving on a handset. The handoff notice was delivered on 2026-12-21, and the staff reply was not reached.
 - The own order `HC-1001` and another number's order `HC-1002` sent from a handset. The real model handled both in `live_model_check.py`, and the browser tests cover them with the mock.

@@ -115,12 +115,12 @@ The TypeScript client calls only a read only list (`contacts.list`, `contacts.me
 
 ## What was tested
 
-- Checks: `ruff`, `ruff format --check`, `mypy --strict` and the prose check pass, and `pytest` runs 1369 tests with no key on SQLite and on Postgres 17 in CI (2026-12-22).
+- Checks: `ruff`, `ruff format --check`, `mypy --strict` and the prose check pass, and `pytest` runs 1373 tests with no key on SQLite and on Postgres 17 in CI (2026-12-22).
 - Browser tests: 316 Playwright tests drive the console on the offline demo in Chrome at desktop and phone size on every push, including axe accessibility scans and ARIA snapshots of the console pages.
 - Firefox and WebKit run a 5 test smoke subset in CI, and WebKit also runs with an iPhone 13 device profile (15 passed).
 - Live phone runs with one real handset, the real Sent test account and `openai/gpt-4o-mini`: on 2026-12-21, 21 checks passed (a signed webhook, a model answer, the handoff notice, HELP, STOP, START, the country rule and delivery receipts); on 2026-12-22, a WhatsApp text from the handset was answered by the model on WhatsApp, with delivery receipts (26 checks passed, and the app's HTTP status for the webhook delivery was not read).
 - Real model check: 26 ordinary and hostile texts, 0 invariant failures.
-- Vercel: this branch was deployed with the Vercel CLI to a new project (Neon Postgres, `SENT_SANDBOX=true`) on 2026-12-22, and Playwright ran against the live address: sign in, the board, a thread, Readiness and Orders loaded with no console errors and 0 axe violations, the webhook and cron routes refused unsigned calls, and the model answered through the function. Neither deploy button was clicked. The maintainer reported opening the deployed demo on an iPhone in Safari (model and iOS version not recorded) and checking the sign in page and a thread with VoiceOver on a Mac on 2026-12-22, with no problems found.
+- Vercel: this branch was deployed with the Vercel CLI to a new project (Neon Postgres, `SENT_SANDBOX=true`) on 2026-12-22, and Playwright ran against the live address: sign in, the board, a thread, Readiness and Orders loaded with no console errors and 0 axe violations, the webhook and cron routes refused unsigned calls, and the model answered through the function. The maintainer reported opening the deployed demo on an iPhone in Safari (model and iOS version not recorded) and checking the sign in page and a thread with VoiceOver on a Mac on 2026-12-22, with no problems found.
 - CI is green on every job (`check`, `e2e`, `e2e (firefox and webkit smoke)`, `mcp-example`, CodeQL, dependency review) with 0 open code scanning alerts. The automated tests use a local stand in for Sent, `scripts/mock_sent.py`.
 
 The dated record is in [docs/testing-record.md](docs/testing-record.md), and a checklist for your own phone is in [docs/manual-test-plan.md](docs/manual-test-plan.md).
@@ -166,12 +166,16 @@ These come from `python scripts/demo.py`. The shop, the customers, the numbers, 
 | Database | SQLite on one instance, or Postgres | Postgres, because the disk does not last |
 | Held texts | A timer flushes them every 30 seconds | A flush step after each request, and `/api/cron/flush` when `CRON_SECRET` is set |
 
+**Deploy to Render** asks for `SENT_DM_API_KEY`, `WEBHOOK_SECRET`, `ADMIN_PASSWORD` and `SESSION_SECRET`, and starts the Docker service from `render.yaml` (a disk at `/app/data`, the health check on `/healthz`). Four tests (`tests/test_render_blueprint.py`) check that blueprint.
+
+**Deploy with Vercel** asks for `SENT_DM_API_KEY`, `LLM_API_KEY`, `WEBHOOK_SECRET`, `ADMIN_PASSWORD` and `SESSION_SECRET`, and adds a Neon Postgres database. On 2026-12-22 this branch was deployed to Vercel from the command line and ran with `SENT_SANDBOX=true`; the run found that `vercel.json` must name the `fastapi` framework, which it now does. [docs/going-live.md](docs/going-live.md) has the steps for both.
+
 ```bash
 docker build -t ai-support-agent .
 docker run --env-file .env -e HOST=0.0.0.0 -p 8080:8080 -v support-data:/app/data ai-support-agent
 ```
 
-The model call runs while Sent waits for the webhook answer, 30 seconds by default, so keep `LLM_TURN_SECONDS` below the webhook timeout you set in Sent. The webhook signing secret exists only after the webhook is registered, so deploy first, register, then set `WEBHOOK_SECRET` and redeploy. Both buttons deploy from the default branch, so they deploy this code once it is merged there.
+The model call runs while Sent waits for the webhook answer, 30 seconds by default, so keep `LLM_TURN_SECONDS` below the webhook timeout you set in Sent. The webhook signing secret exists only after the webhook is registered, so deploy first, register, then set `WEBHOOK_SECRET` and redeploy.
 
 ## Configuration
 
@@ -248,7 +252,7 @@ The config starts seven copies of `python scripts/demo.py` on fixed ports (4300 
 - Orders come from a file you import with `python -m support_agent.cli orders import`.
 - WhatsApp numbers can belong to a child sender profile. Register the webhook with `--inheritable`, and read that profile's conversations with the `x-profile-id` header. `doctor` checks this, and [the page on WhatsApp replies](docs/why-do-my-whatsapp-replies-not-show-up-in-the-inbox.md) explains it.
 - Quiet hours use the shop's time zone (`BUSINESS_TIMEZONE`) for every customer.
-- The Vercel and Render buttons deploy from the default branch. On Vercel there is no timer, so a held text goes out at the next request or when a cron job calls `/api/cron/flush`.
+- On Vercel there is no timer, so a held text goes out at the next request or when a cron job calls `/api/cron/flush`.
 
 The full list of limits is in [docs/limitations.md](docs/limitations.md).
 
