@@ -22,6 +22,19 @@ An open source example of an AI customer support agent for SMS and WhatsApp: an 
 
 **It is not:** a full helpdesk (no tickets, one shared console password), a retrieval system over a large help center, or a hosted product. For a version without a model, see [two-way-support-bot](https://github.com/sentdm-examples/two-way-support-bot). For signed webhook receivers in Express and Gin, see [webhook-receivers](https://github.com/sentdm-examples/webhook-receivers).
 
+Key Sent integration files:
+
+- [`support_agent/sentclient.py`](support_agent/sentclient.py) is the only code that imports the Sent SDK. It sends text and template messages with `messages.send` under an idempotency key, reads a message status back, and holds the account calls (templates, webhooks, numbers) behind `SENT_SANDBOX` and `x-profile-id`.
+- [`support_agent/webhooks.py`](support_agent/webhooks.py) is `POST /webhooks/sent`. It verifies a delivery, claims its event id once, and routes `message.received`, the message status events and `contact.opt_out` and `contact.opt_in`.
+- [`support_agent/verify.py`](support_agent/verify.py) checks Sent's webhook signature over the raw body with the `whsec_` secret, and builds signed events for the demo and the tests.
+- [`support_agent/windows.py`](support_agent/windows.py) and [`support_agent/outbound.py`](support_agent/outbound.py) are the send rules: the WhatsApp 24 hour window, quiet hours and opt outs as pure functions, and the one path that applies them and the caps before a text leaves.
+- [`support_agent/guard.py`](support_agent/guard.py) checks every model reply in code (copied prompt, unlisted link or number, unconfirmed order number, promised refund) before it is sent.
+- [`support_agent/tools.py`](support_agent/tools.py) holds the two tools the model may call: `lookup_order`, bound to the number of the signed webhook, and `hand_off`.
+- [`support_agent/cli.py`](support_agent/cli.py) runs the Sent setup: `templates`, `webhook register` (with `--inheritable`) and `webhook test`, `number list`, `doctor`, `simulate` and `orders import`.
+- [`mcp-example/src/sent-mcp.ts`](mcp-example/src/sent-mcp.ts) is the read only client for the Sent MCP server. It calls only an allowlist of tools and refuses `messages.send` and every other tool before a request is made.
+
+More detail is in [architecture](docs/architecture.md), [features](docs/features.md), [security](docs/security.md), [going live](docs/going-live.md), [limitations](docs/limitations.md) and the [FAQ](docs/faq.md).
+
 ## Try it in 30 seconds
 
 You need Python 3.12 or newer. No Sent account and no model key.
