@@ -29,7 +29,7 @@ from typing import Protocol
 from fastapi import Request
 from starlette.datastructures import Headers
 
-from .config import LOOPBACK_HOSTS, ConfigError, Settings
+from .config import LOOPBACK_HOSTS, ConfigError, Settings, parse_proxy_hops
 from .db import Database
 from .errors import ApiError
 from .threads import MAX_STAFF_CHARS
@@ -46,17 +46,13 @@ GLOBAL_LOCK_SECONDS = 60
 MAX_CONCURRENT_CHECKS = 4
 MAX_PASSWORD_CHARS = 1024
 MAX_TRACKED_KEYS = 10_000
-MAX_PROXY_HOPS = 10
 DEFAULT_STAFF = "Staff"
 LOCAL_STAFF_ID = "00000000"
 SUFFIX_CHARS = 4
 #: The name leaves room for ` #` and the short id inside the 60 characters a thread keeps for its holder.
 MAX_NAME_CHARS = MAX_STAFF_CHARS - SUFFIX_CHARS - 2
 SCRYPT_N, SCRYPT_R, SCRYPT_P, KEY_BYTES = 16_384, 8, 1, 32
-_FALSE = frozenset({"", "false", "0", "no", "off"})
-_TRUE = frozenset({"true", "yes", "on"})
 _DIGITS = re.compile(r"[0-9]{1,12}")
-_HOPS = re.compile(r"[0-9]{1,2}")
 _HEX24 = re.compile(r"[0-9a-f]{24}")
 _HEX8 = re.compile(r"[0-9a-f]{8}")
 _DISPLAY = re.compile(rf"^(.*) #[0-9a-f]{{{SUFFIX_CHARS}}}$")
@@ -78,14 +74,10 @@ def display_name(holder: str | None) -> str | None:
 
 def proxy_hops(trust_proxy: str) -> int:
     """How many proxy hops to believe. Anything but a switch or a whole number is refused, never guessed."""
-    value = trust_proxy.strip().lower()
-    if value in _FALSE:
-        return 0
-    if value in _TRUE:
-        return 1
-    if _HOPS.fullmatch(value) and 0 < int(value) <= MAX_PROXY_HOPS:
-        return int(value)
-    raise ConfigError([f"TRUST_PROXY: use true, false or a number of proxy hops from 1 to {MAX_PROXY_HOPS}"])
+    try:
+        return parse_proxy_hops(trust_proxy)
+    except ValueError as error:
+        raise ConfigError([f"TRUST_PROXY: {error}"]) from error
 
 
 def validated_hops(settings: Settings) -> int:
