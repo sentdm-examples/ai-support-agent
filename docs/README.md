@@ -44,8 +44,7 @@ Each page answers one question. The first lines of a page give the answer. The p
 | Question | Page |
 | --- | --- |
 | Can an AI answer my customers' texts and hand the thread to me when it is unsure? | [ai-answers-customer-texts-hands-over.md](ai-answers-customer-texts-hands-over.md) |
-| Should I use a hosted AI support agent or build my own? | [hosted-ai-agent-or-build-your-own.md](hosted-ai-agent-or-build-your-own.md) |
-| What can I use instead of Twilio AI Assistants? | [alternatives-to-twilio-ai-assistants.md](alternatives-to-twilio-ai-assistants.md) |
+| Should I build this myself or use a hosted tool? | [should-i-build-this-myself-or-use-a-hosted-tool.md](should-i-build-this-myself-or-use-a-hosted-tool.md) |
 | What does this agent not do? | [limitations.md](limitations.md) |
 
 ## Running it

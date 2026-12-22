@@ -52,17 +52,9 @@ Assume the model can be talked into anything, and limit what that can cost. The 
 
 Yes, in this example. The assistant answers from your facts and the sender's own orders, and the thread goes to a person when the customer asks, when a rule matches, or when the model says it is unsure. You answer in a web console. See [ai-answers-customer-texts-hands-over.md](ai-answers-customer-texts-hands-over.md).
 
-**What can I use instead of Twilio AI Assistants?**
+**Should I build this myself or use a hosted tool?**
 
-Twilio's error page says AI Assistants has been discontinued. You can run the agent in your own app, as here, or use a hosted product. See [alternatives-to-twilio-ai-assistants.md](alternatives-to-twilio-ai-assistants.md).
-
-**Should I use a hosted AI support agent or build my own?**
-
-A hosted product is run for you. An example like this one is code you read, test and run, and you run the server. See [hosted-ai-agent-or-build-your-own.md](hosted-ai-agent-or-build-your-own.md).
-
-**Is there an open source alternative to Intercom Fin for WhatsApp and SMS?**
-
-There are open source support platforms with AI features, in other shapes than this example. This repository is a small example you read and adapt, not a product. [hosted-ai-agent-or-build-your-own.md](hosted-ai-agent-or-build-your-own.md#open-source-options-in-other-shapes) lists some, with what their own repository pages said on 2026-12-21.
+A hosted product is run for you. An example like this one is code you read, test and run, and you run the server. See [should-i-build-this-myself-or-use-a-hosted-tool.md](should-i-build-this-myself-or-use-a-hosted-tool.md).
 
 **How do I check who is texting before I tell them the status of an order?**
 
@@ -155,10 +147,6 @@ Decide the clear cases in code before the model is called: the customer asks for
 In this example staff open the Waiting tab of the console, take the thread (it becomes `with_person` and a second person gets a 409), reply in free text, and hand it back or close it. The assistant sends nothing to a thread a person holds. See [human-handoff.md](human-handoff.md#what-staff-see).
 
 ## Sent
-
-**How is this different from the Twilio AI Assistants samples?**
-
-As of 2026-12-17, `twilio-labs/ai-assistants-samples` (MIT, JavaScript, archived, last commit 2025-02-06) connects Twilio's hosted AI Assistants product to SMS and WhatsApp through Twilio Functions. Twilio's [error page 99002](https://www.twilio.com/docs/api/errors/99002) (last modified 2026-08-04) says AI Assistants has been discontinued, and Twilio's Code Exchange page for the samples still says the preview was "retiring in July 2026" and points to Twilio Agent Connect. Here the model call, the tools and the reply checks are code in your own app, with a model of your choice, and messaging goes through Sent. That is where the pieces run, not a comparison of quality or price. More options: [alternatives-to-twilio-ai-assistants.md](alternatives-to-twilio-ai-assistants.md).
 
 **Does it use the Sent MCP server?**
 

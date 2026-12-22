@@ -12,7 +12,6 @@ ai-support-agent/
 ├── docs/
 │   ├── screenshots/                 Console images made from the demo
 │   ├── ai-answers-customer-texts-hands-over.md  For a shop owner: what customers and staff see
-│   ├── alternatives-to-twilio-ai-assistants.md  Options, with the dated Twilio facts
 │   ├── another-customers-order.md   Why the model cannot read another customer's order, with live results
 │   ├── architecture.md              One text from webhook to reply
 │   ├── check-an-ai-reply-before-it-is-sent.md  The reply checks, what they catch and what they miss
@@ -24,7 +23,6 @@ ai-support-agent/
 │   ├── going-live.md                Setup order, deploy steps, troubleshooting, what has been verified
 │   ├── try-it-live.md               Guide to testing on your own phone, with nine test texts
 │   ├── manual-test-plan.md          What to test by hand before you trust the repo, and what it costs
-│   ├── hosted-ai-agent-or-build-your-own.md  What each choice gives you and costs you
 │   ├── human-handoff.md             When and how a thread moves to a person
 │   ├── limitations.md               What the agent does not do and what was not tested
 │   ├── limit-what-an-llm-costs-per-customer.md  The model call caps, what a text costs, what happens at a limit
@@ -38,6 +36,7 @@ ai-support-agent/
 │   ├── social-preview.svg           The repository card image source
 │   ├── text-handling.svg            How one text is handled
 │   ├── stop-words-and-quiet-hours-for-automatic-texts.md  Opt out words and quiet hours as code
+│   ├── should-i-build-this-myself-or-use-a-hosted-tool.md  Questions that decide between building and a hosted tool
 │   ├── test-an-ai-support-bot-without-an-api-key.md  Fake models, the offline demo, attacking with prompt injection
 │   ├── whatsapp-24-hour-window.md   The window rule and what the app enforces
 │   └── why-do-my-whatsapp-replies-not-show-up-in-the-inbox.md   Sender profiles, x-profile-id and inheritable webhooks

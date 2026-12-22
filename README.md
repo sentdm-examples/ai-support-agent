@@ -290,10 +290,6 @@ Any model with tool calling on the Anthropic Messages API or an OpenAI compatibl
 
 STOP, CANCEL, UNSUBSCRIBE, QUIT, END, STOPALL, REVOKE, OPTOUT and the forms `STOP ALL` and `OPT OUT` mark the contact as opted out before any model call. The app sends nothing back, and every later reply is refused until the customer sends START, UNSTOP or SUBSCRIBE. A plain `yes` does not opt anyone back in. HELP still gets the help text. Sent knows the first five opt out words and the three opt in words. The other opt out words are the app's own, and Sent is not told about them. Quiet hours are in [docs/stop-words-and-quiet-hours-for-automatic-texts.md](docs/stop-words-and-quiet-hours-for-automatic-texts.md).
 
-**How is this different from the Twilio AI Assistants samples?**
-
-As of 2026-12-17, `twilio-labs/ai-assistants-samples` (MIT, JavaScript, archived, last commit 2025-02-06) connects Twilio's hosted AI Assistants product to SMS and WhatsApp through Twilio Functions. Twilio's [error page 99002](https://www.twilio.com/docs/api/errors/99002) (last modified 2026-08-04) says AI Assistants has been discontinued, and Twilio's Code Exchange page for the samples still says the preview was "retiring in July 2026" and points to Twilio Agent Connect. Here the model call, the tools and the reply checks are code in your own app, with a model of your choice, and messaging goes through Sent. That is where the pieces run, not a comparison of quality or price. More options: [docs/alternatives-to-twilio-ai-assistants.md](docs/alternatives-to-twilio-ai-assistants.md).
-
 **Does it use the Sent MCP server?**
 
 On the staff side only, through the read only example client in `mcp-example/`. See [docs/mcp.md](docs/mcp.md).
@@ -310,13 +306,9 @@ Assume the model can be talked into anything, and limit what that can cost. The 
 
 Yes, in this example. The assistant answers from your facts and the sender's own orders, and the thread goes to a person when the customer asks, when a rule matches, or when the model says it is unsure. You answer in a web console. See [docs/ai-answers-customer-texts-hands-over.md](docs/ai-answers-customer-texts-hands-over.md).
 
-**What can I use instead of Twilio AI Assistants?**
+**Should I build this myself or use a hosted tool?**
 
-Twilio's error page says AI Assistants has been discontinued. You can run the agent in your own app, as here, or use a hosted product. See [docs/alternatives-to-twilio-ai-assistants.md](docs/alternatives-to-twilio-ai-assistants.md).
-
-**Should I use a hosted AI support agent or build my own?**
-
-A hosted product is run for you. An example like this one is code you read, test and run, and you run the server. See [docs/hosted-ai-agent-or-build-your-own.md](docs/hosted-ai-agent-or-build-your-own.md).
+A hosted product is run for you. An example like this one is code you read, test and run, and you run the server. See [docs/should-i-build-this-myself-or-use-a-hosted-tool.md](docs/should-i-build-this-myself-or-use-a-hosted-tool.md).
 
 **How do I use the Sent MCP server with a support agent?**
 
@@ -330,7 +322,7 @@ In code, after the model and before the send. The reply is tested against the fa
 
 Run `pytest`, which uses a scripted fake model that plays the attacker, or `python scripts/demo.py`, which uses an offline stand in. A fake shows that the code limits hold and says nothing about a real model. See [docs/test-an-ai-support-bot-without-an-api-key.md](docs/test-an-ai-support-bot-without-an-api-key.md).
 
-More: [all FAQ answers](docs/faq.md), [documentation index](docs/README.md), [alternatives to Twilio AI Assistants](docs/alternatives-to-twilio-ai-assistants.md), [hosted or build your own](docs/hosted-ai-agent-or-build-your-own.md), [check a reply before it is sent](docs/check-an-ai-reply-before-it-is-sent.md), [test without an API key](docs/test-an-ai-support-bot-without-an-api-key.md), [limit model cost](docs/limit-what-an-llm-costs-per-customer.md), [STOP words and quiet hours](docs/stop-words-and-quiet-hours-for-automatic-texts.md), [features](docs/features.md), [security](docs/security.md), [going live](docs/going-live.md), [limitations](docs/limitations.md), [contributing](CONTRIBUTING.md).
+More: [all FAQ answers](docs/faq.md), [documentation index](docs/README.md), [build or use a hosted tool](docs/should-i-build-this-myself-or-use-a-hosted-tool.md), [check a reply before it is sent](docs/check-an-ai-reply-before-it-is-sent.md), [test without an API key](docs/test-an-ai-support-bot-without-an-api-key.md), [limit model cost](docs/limit-what-an-llm-costs-per-customer.md), [STOP words and quiet hours](docs/stop-words-and-quiet-hours-for-automatic-texts.md), [features](docs/features.md), [security](docs/security.md), [going live](docs/going-live.md), [limitations](docs/limitations.md), [contributing](CONTRIBUTING.md).
 
 ## Related examples
 
