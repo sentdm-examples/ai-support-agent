@@ -1,6 +1,6 @@
 # Review notes for the first pull request
 
-This page holds the long form of the first pull request description: what was run, when, what each live run proved, the decisions for the reviewer and the changes made along the way. The short version is in the pull request. The current test table is in the [README](../README.md#what-was-tested), what is still open is in [manual-test-plan.md](manual-test-plan.md) and [limitations.md](limitations.md).
+This page holds the long form of the first pull request description: what was run, when, what each live run proved, the decisions for the reviewer and the changes made along the way. The short version is in the pull request. The dated test record is in [testing-record.md](testing-record.md), what is still open is in [manual-test-plan.md](manual-test-plan.md) and [limitations.md](limitations.md).
 
 ### What this adds
 
