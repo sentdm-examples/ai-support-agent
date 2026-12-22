@@ -39,7 +39,8 @@ ai-support-agent/
 │   ├── text-handling.svg            How one text is handled
 │   ├── stop-words-and-quiet-hours-for-automatic-texts.md  Opt out words and quiet hours as code
 │   ├── test-an-ai-support-bot-without-an-api-key.md  Fake models, the offline demo, attacking with prompt injection
-│   └── whatsapp-24-hour-window.md   The window rule and what the app enforces
+│   ├── whatsapp-24-hour-window.md   The window rule and what the app enforces
+│   └── why-do-my-whatsapp-replies-not-show-up-in-the-inbox.md   Sender profiles, x-profile-id and inheritable webhooks
 ├── knowledge/
 │   └── harbor.yaml                  Facts, fixed messages and the words that always go to a person
 ├── mcp-example/                     A read only TypeScript client for the Sent MCP server, with tests

@@ -165,7 +165,7 @@ Passed live:
 - Quiet hours: `Hi my order status` arrived by SMS in the shop's quiet window and Sent has no reply after it, consistent with the reply being held.
 - Status webhooks that arrived before the message was stored got 503 from the app by design, so Sent retried, and the retries got 200.
 
-Not completed live: the own order `HC-1001` and another number's order `HC-1002` over a handset (never sent in time, covered with the real model in `live_model_check.py` and with the mock by the browser tests), the staff reply typed in the console arriving on a handset (the harness stopped on the phrase mismatch before it), the release and delivery of the held reply, WhatsApp at all, and a handset in another country.
+Not completed live: the own order `HC-1001` and another number's order `HC-1002` over a handset (never sent in time, covered with the real model in `live_model_check.py` and with the mock by the browser tests), the staff reply typed in the console arriving on a handset (the harness stopped on the phrase mismatch before it), the release and delivery of the held reply, WhatsApp at all (run on 2026-12-22, see testing-record.md), and a handset in another country.
 
 Closed by this run: a real signed webhook delivery into the app, the real model answering an inbound text on a real handset, the handoff notice, HELP, STOP and START with Sent's own texts and events, and real delivery receipts.
 
@@ -175,3 +175,5 @@ README, `docs/manual-test-plan.md`, `docs/limitations.md`, `docs/going-live.md` 
 
 
 Found by the 2026-12-21 live handset run and fixed: `webhook register` built its idempotency key from the address alone, and Sent replays the stored answer for a repeated key. A register, a delete and a register of the same address returned the id and secret of the deleted webhook, saved that secret, and no webhook existed at Sent. The key is now unique per run (an ambiguous failure still retries under the same key), and the command lists the webhooks after creating one and fails if the new id is not there. Tests: `test_registering_again_after_a_delete_makes_a_webhook_that_exists` and `test_register_fails_loudly_when_the_created_webhook_is_not_in_the_list` in `tests/test_cli.py`.
+
+Update 2026-12-22: the WhatsApp inbound that Sent did not seem to record on 2026-12-21 was recorded inside the child sender profile that owns the number. With the webhook registered inheritable, a WhatsApp text from the handset reached the app, the model answered on WhatsApp, and the reply was delivered (26 checks passed, 1 not confirmed: the app's HTTP status for the webhook delivery was not read). Details: [testing-record.md](testing-record.md) and [the page on WhatsApp replies](why-do-my-whatsapp-replies-not-show-up-in-the-inbox.md).

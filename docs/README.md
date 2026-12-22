@@ -26,6 +26,7 @@ Each page answers one question. The first lines of a page give the answer. The p
 | --- | --- |
 | How does human handoff work in an AI support agent? | [human-handoff.md](human-handoff.md) |
 | How does the WhatsApp 24 hour window work for a support agent? | [whatsapp-24-hour-window.md](whatsapp-24-hour-window.md) |
+| Why do my WhatsApp replies not show up in the inbox? | [why-do-my-whatsapp-replies-not-show-up-in-the-inbox.md](why-do-my-whatsapp-replies-not-show-up-in-the-inbox.md) |
 | How do I build STOP opt out and quiet hours for automatic customer texts in code? | [stop-words-and-quiet-hours-for-automatic-texts.md](stop-words-and-quiet-hours-for-automatic-texts.md) |
 | How do I use the Sent MCP server with this support agent? | [mcp.md](mcp.md) |
 

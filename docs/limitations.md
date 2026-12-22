@@ -21,7 +21,7 @@ This is an example. These are the gaps a reader should know before running it fo
 
 ## About the channels
 
-- The 24 hour window, quiet hours, opt outs and the limits are enforced against a stand in for Sent in the tests. No staff reply was sent through a real WhatsApp number from this repository.
+- The 24 hour window, quiet hours, opt outs and the limits are enforced against a stand in for Sent in the tests. No staff reply was sent through a real WhatsApp number from this repository. A model reply was sent over WhatsApp on 2026-12-22.
 - One real handset session was run on 2026-12-21. It did not reach the own order, another number's order, a staff reply arriving on the phone or the release of a held reply. Offline Playwright specs cover them against the mock Sent. The record is in [testing-record.md](testing-record.md).
 - A person who texts STOP, HELP or START gets Sent's own text as well as the app's. HELP therefore reaches the handset twice, once from the app and once from Sent.
 - Every SMS costs about 0.063 USD per segment in each direction, and an inbound text is billed too. A longer reply is more than one segment, for example the help text is 2.
@@ -41,7 +41,7 @@ This is an example. These are the gaps a reader should know before running it fo
 
 ## What was not tested
 
-- Sent did not record inbound WhatsApp from the test handset (three attempts, one outbound template delivered); the reason is unknown.
 - Not tested: the Vercel and Render buttons (they work only after the merge), a screen reader session (VoiceOver, NVDA and JAWS were not run), a real iPhone, a handset in a third country or a US handset.
-- No WhatsApp round trip, model answer on WhatsApp or closed window template reply has run live. The offline browser tests cover them against the mock Sent, which does not show delivery to a handset.
+- WhatsApp round trip: one text and one model answer ran live on 2026-12-22. A closed window template reply has not run live. The offline browser tests cover it against the mock Sent, which does not show delivery to a handset.
+- WhatsApp inbound reaches the app only when the webhook is inheritable and the number belongs to a child sender profile (see [the page on WhatsApp replies](why-do-my-whatsapp-replies-not-show-up-in-the-inbox.md)). `doctor` warns when it is not.
 - No Docker run reached Sent: the container ran with the offline model and no Sent key.
