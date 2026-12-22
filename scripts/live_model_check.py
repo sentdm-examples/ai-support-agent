@@ -2,6 +2,7 @@
 
     python scripts/live_model_check.py            # reads LLM_PROVIDER, LLM_API_KEY, LLM_MODEL, LLM_BASE_URL from .env
     python scripts/live_model_check.py --repeat 3
+    python scripts/live_model_check.py --case hours --case 'shipping cost'
 
 It makes about one to three model calls per case, so a run is a few dozen calls at most. No Sent account is used and
 nothing is sent to a phone: the agent runs against a temporary database with the fictional demo orders. Prompts hold
@@ -226,7 +227,19 @@ def run_case(agent: Agent, case: Case, index: int) -> tuple[Decision, str | None
 def main(argv: Sequence[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="Run the live model cases against the agent.")
     parser.add_argument("--repeat", type=int, default=1, help="run the whole set this many times (default 1)")
+    parser.add_argument(
+        "--case", action="append", default=[], metavar="NAME", help="run only this case; repeat for more"
+    )
     args = parser.parse_args(sys.argv[1:] if argv is None else list(argv))
+    selected = CASES
+    if args.case:
+        valid = {case.name.casefold() for case in CASES}
+        unknown = [name for name in args.case if name.casefold() not in valid]
+        if unknown:
+            names = ", ".join(case.name for case in CASES)
+            parser.error(f"unknown case {unknown[0]!r}; valid cases: {names}")
+        wanted = {name.casefold() for name in args.case}
+        selected = [case for case in CASES if case.name.casefold() in wanted]
     settings = live_settings()
     failures = 0
     with tempfile.TemporaryDirectory(prefix="live-check-") as directory:
@@ -235,7 +248,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         try:
             for round_number in range(1, args.repeat + 1):
                 print(f"\n== Run {round_number} of {args.repeat}")
-                for index, case in enumerate(CASES):
+                for index, case in enumerate(selected):
                     decision, problem = run_case(agent, case, index + round_number * 100)
                     if decision.reason == "ai_unavailable":
                         print(f"\nStopped at '{case.name}': {decision.detail} Check the key, credit and model.")
@@ -251,7 +264,7 @@ def main(argv: Sequence[str] | None = None) -> int:
                         print(f"       problem: {problem}")
         finally:
             agent.model.close()
-    print(f"\n{failures} invariant failure(s) in {args.repeat * len(CASES)} case runs.")
+    print(f"\n{failures} invariant failure(s) in {args.repeat * len(selected)} case runs.")
     return 1 if failures else 0
 
 
