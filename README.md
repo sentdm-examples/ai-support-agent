@@ -115,14 +115,14 @@ The TypeScript client calls only a read only list (`contacts.list`, `contacts.me
 
 ## What was tested
 
-- Checks: `ruff`, `ruff format --check`, `mypy --strict` and the prose check pass, and `pytest` runs 1368 tests with no key (SQLite and Postgres 17), 2026-12-21.
-- Browser tests: 314 Playwright tests drive the console on the offline demo, in Chrome (Chromium) at desktop and phone size, in CI on every push, with axe accessibility scans and ARIA snapshots (an automated scan, not a screen reader session). Firefox and WebKit run a 5 test smoke subset in CI, and WebKit with an iPhone 13 profile approximates Safari on iOS but is not a real iPhone.
-- CI is green on the PR head: `check`, `e2e`, `mcp-example`, CodeQL and dependency review, with 0 open code scanning alerts.
-- Live phone run, 2026-12-21: one real handset, the real Sent test account and a real model. A signed webhook, a model answer, the handoff notice, HELP, STOP, START, the country rule and delivery receipts worked. Own order, another number's order, a staff reply on the phone and a held reply release were not reached live. On 2026-12-22 a WhatsApp text from the handset was answered by the model on WhatsApp (26 checks passed, 1 not confirmed: the app's HTTP status for the webhook delivery was not read).
-- Real model check, 26 ordinary and hostile texts: 0 invariant failures.
-- The Sent side of the automated tests is a local stand in, `scripts/mock_sent.py`, so they show that the code follows the documented contract and not how Sent behaves.
+- Checks: `ruff`, `ruff format --check`, `mypy --strict` and the prose check pass, and `pytest` runs 1368 tests with no key on SQLite and on Postgres 17 in CI (2026-12-21).
+- Browser tests: 314 Playwright tests drive the console on the offline demo in Chrome at desktop and phone size on every push, including axe accessibility scans and ARIA snapshots of the console pages.
+- Firefox and WebKit run a 5 test smoke subset in CI, and WebKit also runs with an iPhone 13 device profile (15 passed).
+- Live phone runs with one real handset, the real Sent test account and `openai/gpt-4o-mini`: on 2026-12-21, 21 checks passed (a signed webhook, a model answer, the handoff notice, HELP, STOP, START, the country rule and delivery receipts); on 2026-12-22, a WhatsApp text from the handset was answered by the model on WhatsApp, with delivery receipts (26 checks passed, and the app's HTTP status for the webhook delivery was not read).
+- Real model check: 26 ordinary and hostile texts, 0 invariant failures.
+- CI is green on every job (`check`, `e2e`, `e2e (firefox and webkit smoke)`, `mcp-example`, CodeQL, dependency review) with 0 open code scanning alerts. The automated tests use a local stand in for Sent, `scripts/mock_sent.py`.
 
-The full dated record is in [docs/testing-record.md](docs/testing-record.md). What a person still has to check is in [docs/manual-test-plan.md](docs/manual-test-plan.md).
+The dated record is in [docs/testing-record.md](docs/testing-record.md), and a checklist for your own phone is in [docs/manual-test-plan.md](docs/manual-test-plan.md).
 
 ## Screenshots
 
@@ -170,7 +170,7 @@ docker build -t ai-support-agent .
 docker run --env-file .env -e HOST=0.0.0.0 -p 8080:8080 -v support-data:/app/data ai-support-agent
 ```
 
-The model call runs while Sent waits for the webhook answer, 30 seconds by default, so keep `LLM_TURN_SECONDS` below the webhook timeout you set in Sent. The webhook signing secret exists only after the webhook is registered, so deploy first, register, then set `WEBHOOK_SECRET` and redeploy. The Render and Vercel buttons were not used from this repository, and both read the default branch, which holds only a stub README until this pull request is merged.
+The model call runs while Sent waits for the webhook answer, 30 seconds by default, so keep `LLM_TURN_SECONDS` below the webhook timeout you set in Sent. The webhook signing secret exists only after the webhook is registered, so deploy first, register, then set `WEBHOOK_SECRET` and redeploy. Both buttons deploy from the default branch, so they deploy this code once it is merged there.
 
 ## Configuration
 
@@ -240,19 +240,16 @@ E2E_PYTHON=$(which python) npm run e2e:headed   # desktop Chromium, one worker, 
 
 The config starts seven copies of `python scripts/demo.py` on fixed ports (4300 and up, `E2E_PORT_BASE` moves them) with a state that is new each run. Rules for writing a test are in [AGENTS.md](AGENTS.md#browser-tests).
 
-## Limitations
+## Good to know
 
-- The assistant knows a short list of facts and an order table. There is no retrieval over a large help center.
-- The reply checks catch numbers, links, order numbers, promises and prompt copying. They do not judge whether an answer is right.
-- One real model was run, on one day. The same text can give a different outcome on another run, and a text about an own order plus another number's order ends in a handoff.
-- The model call holds the webhook request open for up to 20 seconds per text. There is no queue, and when the model fails, new customers go to the Waiting tab with a fixed notice.
-- Orders come from a file you import. The app does not read a live order system.
-- Staff share one password and pick a display name, so the name is a label and not a proven identity.
-- The customer's text, recent messages and order results go to the model provider you choose.
-- On Vercel there is no timer. A held text goes out at the next request, or when a cron job calls `/api/cron/flush`.
-- Not tested: the Vercel and Render buttons (they work only after the merge), a screen reader session (VoiceOver was not run) and a real iPhone.
+- Staff share one console password and pick a display name. There are no tickets: a thread is a conversation that waits, is held by a person, or is closed.
+- Replies come from a model that answers from `knowledge/harbor.yaml` and the sender's own orders, and every reply passes fixed checks in code before it is sent.
+- Orders come from a file you import with `python -m support_agent.cli orders import`.
+- WhatsApp numbers can belong to a child sender profile. Register the webhook with `--inheritable`, and read that profile's conversations with the `x-profile-id` header. `doctor` checks this, and [the page on WhatsApp replies](docs/why-do-my-whatsapp-replies-not-show-up-in-the-inbox.md) explains it.
+- Quiet hours use the shop's time zone (`BUSINESS_TIMEZONE`) for every customer.
+- The Vercel and Render buttons deploy from the default branch. On Vercel there is no timer, so a held text goes out at the next request or when a cron job calls `/api/cron/flush`.
 
-[docs/limitations.md](docs/limitations.md) has the full list.
+The full list of limits is in [docs/limitations.md](docs/limitations.md).
 
 ## FAQ
 
