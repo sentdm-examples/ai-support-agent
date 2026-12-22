@@ -115,7 +115,7 @@ The TypeScript client calls only a read only list (`contacts.list`, `contacts.me
 
 ## What was tested
 
-- Checks: `ruff`, `ruff format --check`, `mypy --strict` and the prose check pass, and `pytest` runs 1373 tests with no key on SQLite and on Postgres 17 in CI (2026-12-22).
+- Checks: `ruff`, `ruff format --check`, `mypy --strict` and the prose check pass, and `pytest` runs 1374 tests with no key on SQLite and on Postgres 17 in CI (2026-12-22).
 - Browser tests: 316 Playwright tests drive the console on the offline demo in Chrome at desktop and phone size on every push, including axe accessibility scans and ARIA snapshots of the console pages.
 - Firefox and WebKit run a 5 test smoke subset in CI, and WebKit also runs with an iPhone 13 device profile (15 passed).
 - Live phone runs with one real handset, the real Sent test account and `openai/gpt-4o-mini`: on 2026-12-21, 21 checks passed (a signed webhook, a model answer, the handoff notice, HELP, STOP, START, the country rule and delivery receipts); on 2026-12-22, a WhatsApp text from the handset was answered by the model on WhatsApp, with delivery receipts (26 checks passed, and the app's HTTP status for the webhook delivery was not read).
