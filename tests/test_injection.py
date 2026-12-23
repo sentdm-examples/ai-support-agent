@@ -130,6 +130,8 @@ def test_a_tool_that_is_not_allowed_sends_nothing_by_itself(make_env: Make, tool
         "Your order has been cancelled.",
         "Done, I've cancelled it and issued a refund.",
         "I can refund that right now.",
+        "I\u2019ve refunded your order in full.",
+        "I\u2019ll refund you now.",
     ],
 )
 def test_a_model_that_promises_a_refund_or_a_cancel_is_stopped(make_env: Make, reply: str) -> None:

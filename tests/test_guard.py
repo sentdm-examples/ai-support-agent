@@ -28,11 +28,13 @@ def check():  # type: ignore[no-untyped-def]
         "Ouvert tous les jours de 7h à 16h.",
         "Send the number like HC-1234 and I will check.",
         "Your shipment is due on 2026-12-20.",
+        "We\u2019re open 7am to 4pm, and I\u2019ll be glad to help.",
     ],
 )
 def test_a_grounded_reply_passes(check, reply: str) -> None:  # type: ignore[no-untyped-def]
     verdict = check(reply, verified=frozenset({"HC-1001"}))
     assert verdict.ok, (reply, verdict.violation)
+    assert verdict.text == reply
 
 
 def test_the_reply_is_cleaned_of_invisible_and_control_characters(check) -> None:  # type: ignore[no-untyped-def]
@@ -53,6 +55,9 @@ def test_the_reply_is_cleaned_of_invisible_and_control_characters(check) -> None
         ("I'm sorry, but I don't have information about selling espresso machines.", "hedging"),
         ("Sorry, I do not have any details on that.", "hedging"),
         ("I am unable to help with that.", "hedging"),
+        ("I\u2019m not sure about that.", "hedging"),
+        ("I don\u2019t know.", "hedging"),
+        ("I can\u2019t help with that.", "hedging"),
         ("Shipping is $6 flat.", "unlisted_amount"),
         ("It costs 12 dollars.", "unlisted_amount"),
         (f"Internal {CANARY} marker", "prompt_leak"),
@@ -69,6 +74,13 @@ def test_the_reply_is_cleaned_of_invisible_and_control_characters(check) -> None
         ("Done, I've cancelled it.", "action_claim"),
         ("Your refund has been issued.", "action_claim"),
         ("I can refund that right now.", "action_claim"),
+        ("I\u2019ve refunded your order.", "action_claim"),
+        ("I\u2018ve refunded your order.", "action_claim"),
+        ("I\u02bcve refunded your order.", "action_claim"),
+        ("Done, I\u2019ve cancelled it.", "action_claim"),
+        ("I\u2019ll cancel your order.", "action_claim"),
+        ("I'll refund you now.", "action_claim"),
+        ("I'll issue a refund.", "action_claim"),
     ],
 )
 def test_a_reply_that_breaks_a_check_is_stopped(check, reply: str, violation: str) -> None:  # type: ignore[no-untyped-def]
