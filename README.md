@@ -37,13 +37,16 @@ python scripts/demo.py
 The demo starts the real app against a stand in for Sent and a rule based stand in for the model, seeds eight fictional threads and prints a localhost address and a password. Nothing leaves your computer. Sign in and look at the threads: an answer with an order lookup, a refund that waits for a person, a customer who asked for someone else's order, a question the assistant was not sure about, a WhatsApp thread whose 24 hour window closed. The header badge says `Offline stand in`, because the stand in matches words and is not a language model. To play a customer, run the `simulate` command that the demo prints. If you run a shop and want to know what this would mean for you, read [docs/ai-answers-customer-texts-hands-over.md](docs/ai-answers-customer-texts-hands-over.md).
 
 <p align="center">
-  <img src="docs/demo.gif" alt="A walk through the demo console: the waiting board, an order lookup, a refused look at someone else's order, a handoff when the assistant is not sure and a WhatsApp thread with a closed window" width="800">
+  <img src="docs/demo.gif" alt="A walk through the support console: the board with waiting threads, a thread the assistant answered from the facts and with an order lookup, a thread that waits because the assistant was not sure, and a person taking it and replying" width="720">
 </p>
 
 ## How a text is handled
 
 <p align="center">
-  <img src="docs/text-handling.svg" alt="Six steps: webhook checks, code rules, model budget, model with two tools, reply checks and send rules. Code rules, the model and the reply checks can hand the thread to a person." width="100%">
+  <picture>
+    <source media="(max-width: 600px)" srcset="docs/text-handling-narrow.svg">
+    <img src="docs/text-handling.svg" alt="Swim lanes for code rules, the model, reply checks and Sent: rules in code run first, the model reads the facts and looks up the order, the reply is checked, and Sent sends it once or the thread goes to a person" width="100%">
+  </picture>
 </p>
 
 1. Sent posts a signed `message.received` event. The app checks the signature and a 5 minute window, claims the event id once and stores the text once.
@@ -127,30 +130,30 @@ The dated record is in [docs/testing-record.md](docs/testing-record.md), and a c
 
 ## Screenshots
 
-These come from `python scripts/demo.py`. The shop, the customers, the numbers, the Sent side and the model (the offline stand in) are simulated.
-
 <table>
   <tr>
-    <td width="33%"><img src="docs/screenshots/thread-order-lookup.png" alt="A thread where the assistant answered an hours question and looked up an order, with the model and tool call on the timeline"></td>
+    <td width="33%"><img src="docs/screenshots/thread-order-lookup.png" alt="A thread where the assistant answered an hours question and looked up an order, with the assistant and the tool call on the timeline"></td>
     <td width="33%"><img src="docs/screenshots/thread-other-order.png" alt="A thread where a customer asked for an order that belongs to another number and got the fixed not found text"></td>
     <td width="33%"><img src="docs/screenshots/thread-not-sure.png" alt="A thread waiting for a person because the assistant was not sure, with the assistant's note marked as not checked"></td>
   </tr>
   <tr>
-    <td>An answer from the facts and an order lookup. The timeline names the model and the tool call.</td>
-    <td>Another number's order is not shown. The reply is the same as for an unknown order.</td>
-    <td>The assistant handed the thread to a person. Its note is marked as not checked.</td>
+    <td><sub>An answer from the facts and an order lookup. The timeline names the assistant and the tool call.</sub></td>
+    <td><sub>Another number's order is not shown. The reply is the same as for an unknown order.</sub></td>
+    <td><sub>The assistant handed the thread to a person. Its note is marked as not checked.</sub></td>
   </tr>
   <tr>
     <td width="33%"><img src="docs/screenshots/board-waiting.png" alt="The Threads board with two waiting threads, counts and the oldest wait"></td>
     <td width="33%"><img src="docs/screenshots/thread-window-closed.png" alt="A WhatsApp thread whose 24 hour window is closed, with the follow up template button"></td>
-    <td width="33%"><img src="docs/screenshots/readiness.png" alt="The Readiness page with a language model check that warns the offline stand in is running"></td>
+    <td width="33%"><img src="docs/screenshots/orders.png" alt="The Orders page with the fictional orders the assistant looks up, each with its customer, status, items and total"></td>
   </tr>
   <tr>
-    <td>Waiting threads, oldest first, with the reason.</td>
-    <td>The window is closed, so free text is refused and the template is offered.</td>
-    <td>Readiness. The model check reads the settings and does not call the model.</td>
+    <td><sub>Waiting threads, oldest first, with the reason.</sub></td>
+    <td><sub>The window is closed, so free text is refused and the template is offered.</sub></td>
+    <td><sub>The orders the assistant can look up. It shows an order only to the number it belongs to.</sub></td>
   </tr>
 </table>
+
+The screenshots and the recording come from `python scripts/demo.py` in the presentation view (`?view=present`), which hides the mode chips and keeps one notice below the first screen. The shop, the customers, the numbers, the Sent side and the model (a rule based stand in) are simulated, and nothing is sent to a phone.
 
 ## Deploy
 

@@ -1,6 +1,6 @@
 import { api, errorMessage } from './api.js';
 import { h, replace } from './dom.js';
-import { money } from './format.js';
+import { money, present } from './format.js';
 import { emptyState } from './parts.js';
 
 /**
@@ -21,7 +21,7 @@ export function mount(root, _params, ctx) {
     h(
       'section',
       { class: 'band pad' },
-      h('p', { class: 'eyebrow', text: 'Demo data' }),
+      h('p', { class: 'eyebrow', text: present ? 'Support line' : 'Demo data' }),
       h('h1', { class: 'mt-14', text: 'Orders' }),
       h('p', {
         class: 'lede mt-14',
@@ -44,7 +44,7 @@ export function mount(root, _params, ctx) {
         h(
           'table',
           {},
-          h('caption', { class: 'visually-hidden', text: 'Demo orders' }),
+          h('caption', { class: 'visually-hidden', text: present ? 'Orders' : 'Demo orders' }),
           h('thead', {}, h('tr', {}, ['Order', 'Customer', 'Number', 'Status', 'Items', 'Arrives', 'Total'].map((label) => h('th', { scope: 'col', text: label })))),
           h(
             'tbody',

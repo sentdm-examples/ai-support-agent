@@ -1,6 +1,6 @@
 import { api, ApiError, errorMessage } from './api.js';
 import { $, h, replace, toast } from './dom.js';
-import { channelLabel, clock, dateTime, deliveryView, eventLabel, profileNote, reasonLabel, stateLabel, stateTone, withoutId } from './format.js';
+import { channelLabel, clock, dateTime, deliveryView, eventLabel, presentable, profileNote, reasonLabel, stateLabel, stateTone, withoutId } from './format.js';
 import { pill } from './parts.js';
 
 const REFRESH_MS = 4000;
@@ -56,7 +56,7 @@ function noteLine(event) {
   const label = `${eventLabel(event.kind)}${event.reason ? `: ${reasonLabel(event.reason)}` : ''}`;
   const consent = event.kind === 'opted_out' || event.kind === 'opted_in';
   const text = consent && event.detail ? `${label}. ${event.detail}` : event.detail && event.kind !== 'handoff' ? event.detail : label;
-  return h('li', { class: 'note-line' }, `${withoutId(text)} (${clock(event.at)})`);
+  return h('li', { class: 'note-line' }, `${presentable(withoutId(text))} (${clock(event.at)})`);
 }
 
 /**
@@ -246,7 +246,7 @@ export function mount(root, params, ctx) {
             {},
             h('div', { class: 'head' }, h('span', { class: 'name', text: eventLabel(event.kind) }), h('time', { datetime: event.at, text: dateTime(event.at) })),
             event.reason ? h('span', { class: 'detail', text: `Reason: ${reasonLabel(event.reason)}` }) : null,
-            event.detail ? h('span', { class: 'detail', text: `${event.detail} (${event.actor})` }) : null,
+            event.detail ? h('span', { class: 'detail', text: `${presentable(event.detail)} (${presentable(event.actor)})` }) : null,
           ),
         ),
       ),

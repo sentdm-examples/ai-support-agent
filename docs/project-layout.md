@@ -10,7 +10,7 @@ ai-support-agent/
 │   │   └── dependency-review.yml    Fails a pull request that adds a package with a high severity advisory
 │   └── dependabot.yml               Weekly updates for pip, npm, GitHub Actions and Docker
 ├── docs/
-│   ├── screenshots/                 Console images made from the demo
+│   ├── screenshots/                 Six 1280 by 800 console images, made by `npm run screenshots` in e2e/ (the GIF by `npm run record`)
 │   ├── ai-answers-customer-texts-hands-over.md  For a shop owner: what customers and staff see
 │   ├── another-customers-order.md   Why the model cannot read another customer's order, with live results
 │   ├── architecture.md              One text from webhook to reply
@@ -19,7 +19,8 @@ ai-support-agent/
 │   ├── demo.gif                     A walk through the demo console
 │   ├── faq.md                       The longer FAQ
 │   ├── features.md                  States, handoff reasons, the turn, tools, checks, limits, every setting
-│   ├── flow.svg                     Sequence of one conversation
+│   ├── flow.svg                     One conversation as swim lanes
+│   ├── flow-narrow.svg              The same, stacked for a phone
 │   ├── going-live.md                Setup order, deploy steps, troubleshooting, what has been verified
 │   ├── try-it-live.md               Guide to testing on your own phone, with nine test texts
 │   ├── manual-test-plan.md          What to test by hand before you trust the repo, and what it costs
@@ -34,7 +35,8 @@ ai-support-agent/
 │   ├── README.md                    Index of the docs pages by the question each answers
 │   ├── social-preview.png           The repository card image, exported from the SVG
 │   ├── social-preview.svg           The repository card image source
-│   ├── text-handling.svg            How one text is handled
+│   ├── text-handling.svg            How one text is handled, as swim lanes
+│   ├── text-handling-narrow.svg     The same, stacked for a phone
 │   ├── stop-words-and-quiet-hours-for-automatic-texts.md  Opt out words and quiet hours as code
 │   ├── should-i-build-this-myself-or-use-a-hosted-tool.md  Questions that decide between building and a hosted tool
 │   ├── test-an-ai-support-bot-without-an-api-key.md  Fake models, the offline demo, attacking with prompt injection
@@ -47,6 +49,8 @@ ai-support-agent/
 │   └── test/triage.test.ts          Runs against a local fake MCP server
 ├── e2e/                             Playwright browser tests of the console against the offline demo
 │   ├── playwright.config.ts         Projects for four browsers, and the demos it starts
+│   ├── screenshots.mjs              Takes the README screenshots from the offline demo (npm run screenshots)
+│   ├── record-demo.mjs              Records docs/demo.gif from the same demo (npm run record, needs ffmpeg)
 │   ├── support/                     Servers, fixtures, console helpers, the mock and CLI helpers
 │   ├── fixtures/test-orders.json         Orders the tests own, some with text a reply must not repeat
 │   └── tests/                       seed (the untouched demo), main (every browser), special (one demo each)
