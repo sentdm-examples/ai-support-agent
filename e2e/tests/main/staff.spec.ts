@@ -185,10 +185,16 @@ test.describe('two people', () => {
 });
 
 test.describe('sending limits for a person', () => {
-  test.use({ staffName: 'Rate Limited Rita' });
-
   test('the twenty first reply in a minute is refused with a message, and the thread keeps working', async ({ page, world, baseURL }) => {
     world.allowConsole(/429/);
+    // The limit is a fixed one minute window per staff member. A name used by an earlier run or retry would arrive
+    // with a window that is already full, so each run signs in under a name of its own.
+    const staff = `Rate Limited ${Math.random().toString(36).slice(2, 8)}`;
+    const login = await page.context().request.post(`${baseURL}/api/login`, { data: { password: PASSWORD, name: staff } });
+    expect(login.ok(), 'the demo password signs in').toBe(true);
+    // The 21 sends must fall in one window, so they must not straddle a minute boundary. Start in the first half.
+    const second = new Date().getSeconds();
+    if (second >= 30) await page.waitForTimeout((60 - second) * 1000 + 500);
     const phone = world.phone();
     await world.say(phone, 'Let me talk to a person');
     await openThread(page, phone, 'waiting');
