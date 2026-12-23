@@ -2,7 +2,10 @@
 
 A customer texts the line. Sent posts a signed `message.received` event to this app. The app checks it, runs code rules, calls a language model that may use two tools, checks the model's reply and sends one answer. This page follows one text through the code.
 
-![Sequence of a conversation](flow.svg)
+<picture>
+  <source media="(max-width: 600px)" srcset="flow-narrow.svg">
+  <img src="flow.svg" alt="Five blocks joined by arrows: the customer texts, Sent posts a signed webhook, the app checks and answers, the reply is sent once through Sent, or a person takes over" width="100%">
+</picture>
 
 ## The path of one text
 

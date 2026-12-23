@@ -43,7 +43,10 @@ The demo starts the real app against a stand in for Sent and a rule based stand 
 ## How a text is handled
 
 <p align="center">
-  <img src="docs/text-handling.svg" alt="Six steps: webhook checks, code rules, model budget, model with two tools, reply checks and send rules. Code rules, the model and the reply checks can hand the thread to a person." width="100%">
+  <picture>
+    <source media="(max-width: 600px)" srcset="docs/text-handling-narrow.svg">
+    <img src="docs/text-handling.svg" alt="Five blocks joined by arrows: a text arrives through Sent, rules in code, a model with two tools, reply checks, and the reply is sent once" width="100%">
+  </picture>
 </p>
 
 1. Sent posts a signed `message.received` event. The app checks the signature and a 5 minute window, claims the event id once and stores the text once.
