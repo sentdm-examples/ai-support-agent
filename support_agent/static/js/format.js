@@ -7,6 +7,22 @@ export function withoutId(text) {
   return text.replace(/ #[0-9a-f]{4}\b/g, '');
 }
 
+/** True for the presentation view (`?view=present`), used for screenshots and the demo recording. */
+export const present = typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('view') === 'present';
+
+/**
+ * In the presentation view the timeline reads as a product, not a test run: the rule based stand in is called the
+ * assistant, and the short staff ids are dropped. The default view shows the text as stored.
+ * @param {string} text
+ * @returns {string}
+ */
+export function presentable(text) {
+  if (!present) return text;
+  return withoutId(text)
+    .replace(/offline stand in \(rules, not a language model\)/gi, 'assistant')
+    .replace(/offline stand in/gi, 'assistant');
+}
+
 /** Words for the codes the API returns, so the console never shows a raw code to staff. */
 
 const STATES = {

@@ -1,4 +1,4 @@
-// Takes the README screenshots from the offline demo: real 1280 by 800 viewport captures, not full page.
+// Takes the README screenshots from the offline demo in the presentation view (?view=present): real 1280 by 800 viewport captures, not full page.
 // Run from the e2e folder with the virtualenv active: npm run screenshots
 import { spawn } from 'node:child_process';
 import { mkdirSync } from 'node:fs';
@@ -13,7 +13,7 @@ const port = 4790;
 const base = `http://127.0.0.1:${port}`;
 const python = process.env.E2E_PYTHON ?? 'python';
 
-const demo = spawn(python, ['scripts/demo.py', '--port', String(port), '--mock-port', String(port + 1), '--seconds', '180', '--orders-file', 'e2e/fixtures/test-orders.json'], { cwd: root, stdio: 'ignore' });
+const demo = spawn(python, ['scripts/demo.py', '--port', String(port), '--mock-port', String(port + 1), '--seconds', '180'], { cwd: root, stdio: 'ignore' });
 const stop = () => demo.kill('SIGINT');
 process.on('exit', stop);
 
@@ -33,7 +33,7 @@ const SHOTS = [
   { file: 'thread-not-sure', tab: 'waiting', phone: '+1***0110' },
   { file: 'board-waiting', tab: 'waiting' },
   { file: 'thread-window-closed', tab: 'with_person', phone: '+1***0106', scroll: 360 },
-  { file: 'readiness', page: 'readiness' },
+  { file: 'orders', page: 'orders' },
 ];
 
 try {
@@ -46,10 +46,10 @@ try {
   const page = await context.newPage();
   for (const shot of SHOTS) {
     if (shot.page) {
-      await page.goto(`${base}/#/${shot.page}`);
-      await page.locator('.ready-list li').first().waitFor();
+      await page.goto(`${base}/?view=present#/${shot.page}`);
+      await page.getByRole('table').waitFor();
     } else {
-      await page.goto(`${base}/#/board/${shot.tab}`);
+      await page.goto(`${base}/?view=present#/board/${shot.tab}`);
       await page.locator('#thread-panel li.row').first().waitFor();
       if (shot.phone) {
         await page.locator('#thread-panel li.row').filter({ hasText: shot.phone }).getByRole('link').click();

@@ -1,7 +1,7 @@
 import { api, errorMessage } from './api.js';
 import * as board from './board.js';
 import { $, h, replace, toast } from './dom.js';
-import { configure } from './format.js';
+import { configure, present } from './format.js';
 import * as orders from './orders.js';
 import * as readiness from './readiness.js';
 import * as thread from './thread.js';
@@ -68,6 +68,10 @@ async function start() {
   else if (!session.model_ready) model.title = 'No model key is set, so every customer text goes to a person.';
   else model.title = `The language model that answers: ${session.model}.`;
   $('#staff').textContent = session.staff ? `Signed in as ${session.staff}` : '';
+  if (present) {
+    document.body.classList.add('present');
+    $('#notice').hidden = false;
+  }
 
   if (session.required) {
     const signOut = $('#signout');

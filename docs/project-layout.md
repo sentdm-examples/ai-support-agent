@@ -10,7 +10,7 @@ ai-support-agent/
 │   │   └── dependency-review.yml    Fails a pull request that adds a package with a high severity advisory
 │   └── dependabot.yml               Weekly updates for pip, npm, GitHub Actions and Docker
 ├── docs/
-│   ├── screenshots/                 Six 1280 by 800 console images, made by `npm run screenshots` in e2e/
+│   ├── screenshots/                 Six 1280 by 800 console images, made by `npm run screenshots` in e2e/ (the GIF by `npm run record`)
 │   ├── ai-answers-customer-texts-hands-over.md  For a shop owner: what customers and staff see
 │   ├── another-customers-order.md   Why the model cannot read another customer's order, with live results
 │   ├── architecture.md              One text from webhook to reply
@@ -50,6 +50,7 @@ ai-support-agent/
 ├── e2e/                             Playwright browser tests of the console against the offline demo
 │   ├── playwright.config.ts         Projects for four browsers, and the demos it starts
 │   ├── screenshots.mjs              Takes the README screenshots from the offline demo (npm run screenshots)
+│   ├── record-demo.mjs              Records docs/demo.gif from the same demo (npm run record, needs ffmpeg)
 │   ├── support/                     Servers, fixtures, console helpers, the mock and CLI helpers
 │   ├── fixtures/test-orders.json         Orders the tests own, some with text a reply must not repeat
 │   └── tests/                       seed (the untouched demo), main (every browser), special (one demo each)
