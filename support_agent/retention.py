@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
-from datetime import datetime, timedelta
+from datetime import UTC, datetime, timedelta
 
 from sqlalchemy import delete, select
 
@@ -32,7 +32,7 @@ def prune(db: Database, settings: Settings, now: datetime) -> PruneResult:
 
     When RETENTION_DAYS is set, also delete the timeline events of closed threads older than that. Messages are kept.
     """
-    far_future = now.replace(year=FIXED_WINDOW_LIMIT_YEAR)
+    far_future = datetime(FIXED_WINDOW_LIMIT_YEAR, 1, 1, tzinfo=UTC)
     with db.session() as session:
         events = affected(
             session.execute(

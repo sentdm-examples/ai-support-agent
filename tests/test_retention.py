@@ -49,6 +49,25 @@ def test_rate_counters_older_than_two_days_go_but_failure_counters_stay(env: Env
         assert set(session.scalars(select(RateCounter.key))) == {"bot:fresh", "webhook_failures:evt_1"}
 
 
+def test_prune_on_a_leap_day_removes_old_rows_and_keeps_failure_counters(env: Env) -> None:
+    now = datetime(2028, 2, 29, 12, 0, tzinfo=UTC)
+    with env.state.db.session() as session:
+        session.add_all(
+            [
+                WebhookEvent(id="old", event="message.received", received_at=now - timedelta(days=2)),
+                RateCounter(key="bot:old", window_start=now - timedelta(days=3), count=4),
+                RateCounter(key="webhook_failures:evt_1", window_start=datetime(2100, 1, 1, tzinfo=UTC), count=1),
+            ]
+        )
+        session.commit()
+    result = env.state.retention.prune(now)
+    assert result.webhook_events == 1
+    assert result.rate_counters == 1
+    with env.state.db.session() as session:
+        assert set(session.scalars(select(WebhookEvent.id))) == set()
+        assert set(session.scalars(select(RateCounter.key))) == {"webhook_failures:evt_1"}
+
+
 def test_expired_sign_outs_are_removed(env: Env) -> None:
     now = env.clock()
     with env.state.db.session() as session:
