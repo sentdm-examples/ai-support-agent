@@ -212,6 +212,14 @@ def test_every_problem_in_every_row_is_reported_at_once(
         (order(total="NaN"), "total must be an amount in dollars"),
         (order(total="Infinity"), "total must be an amount in dollars"),
         (order(total="1e999999"), "total must be an amount in dollars"),
+        (order(total="1e3"), "total must be an amount in dollars"),
+        (order(total="1E3"), "total must be an amount in dollars"),
+        (order(total="54.005"), "total must be an amount in dollars"),
+        (order(total=".5"), "total must be an amount in dollars"),
+        (order(total="5."), "total must be an amount in dollars"),
+        (order(total="+54"), "total must be an amount in dollars"),
+        (order(total="1,234.50"), "total must be an amount in dollars"),
+        (order(total=54.005), "total must be an amount in dollars"),
         (order(customer_name="n" * 81), "customer_name is longer than 80 characters"),
         (order(pone="+14155550131"), "unknown column pone"),
         ({"number": "HC-3001", "phone": "+14155550131", "status": "placed"}, "items is missing"),
@@ -259,6 +267,30 @@ def test_phones_numbers_and_statuses_are_normalized(
     assert records["HC-3002"].phone == "+14155550132"
     assert records["HC-3002"].total_cents == 1250
     assert ask(settings, "order HC-3001", "+14155550131")[0] == "reply"
+
+
+def test_exact_decimal_total_spellings_are_stored_in_cents(
+    settings: Settings, tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    rows = [
+        order("HC-3101", total="54"),
+        order("HC-3102", total="54.5"),
+        order("HC-3103", total=" 54.00 "),
+        order("HC-3104", total=54),
+        order("HC-3105", total=54.1),
+        order("HC-3106", total=""),
+    ]
+
+    code, _, err = run(settings, "import", str(write_json(tmp_path, rows)), capsys=capsys)
+
+    assert code == 0, err
+    records = stored(settings)
+    assert records["HC-3101"].total_cents == 5400
+    assert records["HC-3102"].total_cents == 5450
+    assert records["HC-3103"].total_cents == 5400
+    assert records["HC-3104"].total_cents == 5400
+    assert records["HC-3105"].total_cents == 5410
+    assert records["HC-3106"].total_cents == 0
 
 
 def test_a_json_items_string_may_be_separated_by_semicolons(

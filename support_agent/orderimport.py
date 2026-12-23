@@ -33,6 +33,7 @@ MAX_ITEMS_CHARS = 300  # the width of the items column
 MAX_NAME_CHARS = 80
 MAX_TOTAL_CENTS = 100_000_000
 DEFAULT_CUSTOMER_NAME = "Customer"
+TOTAL_PATTERN = re.compile(r"[0-9]+(?:\.[0-9]{1,2})?")
 
 
 class OrderFileError(Exception):
@@ -137,8 +138,11 @@ def _total(value: Any) -> tuple[int, str | None]:
         return 0, None
     if isinstance(value, bool) or not isinstance(value, int | float | str):
         return 0, "total must be an amount in dollars such as 54.00"
+    raw_total = str(value).strip()
+    if not TOTAL_PATTERN.fullmatch(raw_total):
+        return 0, "total must be an amount in dollars such as 54.00"
     try:
-        dollars = Decimal(str(value).strip())
+        dollars = Decimal(raw_total)
     except InvalidOperation:
         return 0, "total must be an amount in dollars such as 54.00"
     if not dollars.is_finite() or dollars < 0 or dollars > Decimal(MAX_TOTAL_CENTS) / 100:
