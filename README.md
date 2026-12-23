@@ -45,7 +45,7 @@ The demo starts the real app against a stand in for Sent and a rule based stand 
 <p align="center">
   <picture>
     <source media="(max-width: 600px)" srcset="docs/text-handling-narrow.svg">
-    <img src="docs/text-handling.svg" alt="Five blocks joined by arrows: a text arrives through Sent, rules in code, a model with two tools, reply checks, and the reply is sent once" width="100%">
+    <img src="docs/text-handling.svg" alt="Swim lanes for code rules, the model, reply checks and Sent: rules in code run first, the model reads the facts and looks up the order, the reply is checked, and Sent sends it once or the thread goes to a person" width="100%">
   </picture>
 </p>
 

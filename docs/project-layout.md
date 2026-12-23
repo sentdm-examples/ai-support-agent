@@ -19,7 +19,7 @@ ai-support-agent/
 │   ├── demo.gif                     A walk through the demo console
 │   ├── faq.md                       The longer FAQ
 │   ├── features.md                  States, handoff reasons, the turn, tools, checks, limits, every setting
-│   ├── flow.svg                     One conversation as five blocks
+│   ├── flow.svg                     One conversation as swim lanes
 │   ├── flow-narrow.svg              The same, stacked for a phone
 │   ├── going-live.md                Setup order, deploy steps, troubleshooting, what has been verified
 │   ├── try-it-live.md               Guide to testing on your own phone, with nine test texts
@@ -35,7 +35,7 @@ ai-support-agent/
 │   ├── README.md                    Index of the docs pages by the question each answers
 │   ├── social-preview.png           The repository card image, exported from the SVG
 │   ├── social-preview.svg           The repository card image source
-│   ├── text-handling.svg            How one text is handled, as five blocks
+│   ├── text-handling.svg            How one text is handled, as swim lanes
 │   ├── text-handling-narrow.svg     The same, stacked for a phone
 │   ├── stop-words-and-quiet-hours-for-automatic-texts.md  Opt out words and quiet hours as code
 │   ├── should-i-build-this-myself-or-use-a-hosted-tool.md  Questions that decide between building and a hosted tool

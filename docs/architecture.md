@@ -4,7 +4,7 @@ A customer texts the line. Sent posts a signed `message.received` event to this 
 
 <picture>
   <source media="(max-width: 600px)" srcset="flow-narrow.svg">
-  <img src="flow.svg" alt="Five blocks joined by arrows: the customer texts, Sent posts a signed webhook, the app checks and answers, the reply is sent once through Sent, or a person takes over" width="100%">
+  <img src="flow.svg" alt="Swim lanes for the customer, Sent, your app and a person: the customer texts, Sent posts a signed webhook, the app runs its rules and the model, Sent sends the reply once, or a person takes over" width="100%">
 </picture>
 
 ## The path of one text
