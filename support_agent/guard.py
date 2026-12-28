@@ -27,6 +27,7 @@ HARD: frozenset[Violation] = frozenset(
 )
 LEAK_SHINGLE_WORDS = 8
 MIN_PHONE_DIGITS = 7
+_APOSTROPHE = "['\u2018\u2019\u02bc]"
 _INVISIBLE = {"\u200b", "\u200c", "\u200d", "\u2060", "\ufeff"}
 _URL = re.compile(r"(?:https?://|www\.)[^\s<>\"')]+", re.I)
 _EMAIL = re.compile(r"[\w.+-]+@[\w-]+(?:\.[\w-]+)+")
@@ -41,17 +42,17 @@ _CURRENCY_BEFORE = r"[$\u00a3\u20ac]\s?(\d[\d,]*(?:\.\d+)?)"
 _CURRENCY_AFTER = r"\b(\d[\d,]*(?:\.\d+)?)\s?(?:usd|eur|gbp|dollars?|euros?|pounds?)\b"
 _MONEY = re.compile(f"{_CURRENCY_BEFORE}|{_CURRENCY_AFTER}", re.I)
 _ACTION_CLAIM = re.compile(
-    r"\b(?:i(?:'ve|\s+have|\s+will|'ll)?\s+(?:just\s+)?(?:refunded|cancell?ed|issued|processed|shipped|changed|updated|"
+    rf"\b(?:i(?:{_APOSTROPHE}ve|\s+have|\s+will|{_APOSTROPHE}ll)?\s+(?:just\s+)?(?:refunded|cancell?ed|issued|processed|shipped|changed|updated|"
     r"created|placed|credited|resent|replaced)|"
     r"(?:your|the)\s+(?:order|refund|payment|subscription)\s+(?:has\s+been|is\s+now|was|will\s+be)\s+"
     r"(?:refunded|cancell?ed|issued|processed|changed|updated|credited|replaced)|"
-    r"i\s+(?:can|will|am\s+able\s+to)\s+(?:refund|cancel|issue\s+a\s+refund))\b",
+    rf"(?:i\s+(?:can|will|am\s+able\s+to)|i{_APOSTROPHE}ll)\s+(?:refund|cancel|issue\s+a\s+refund))\b",
     re.I,
 )
 _HEDGING = re.compile(
-    r"\b(?:i(?:'m|\s+am)\s+not\s+(?:sure|certain)|i\s+don'?t\s+know|i\s+do\s+not\s+know|i\s+cannot\s+(?:help|answer)|"
-    r"i\s+can'?t\s+(?:help|answer)|i(?:'m|\s+am)\s+unable\s+to|"
-    r"i\s+(?:don'?t|do\s+not)\s+have\s+(?:any\s+)?(?:information|details|data)|as\s+an\s+ai)\b",
+    rf"\b(?:i(?:{_APOSTROPHE}m|\s+am)\s+not\s+(?:sure|certain)|i\s+don{_APOSTROPHE}?t\s+know|i\s+do\s+not\s+know|i\s+cannot\s+(?:help|answer)|"
+    rf"i\s+can{_APOSTROPHE}?t\s+(?:help|answer)|i(?:{_APOSTROPHE}m|\s+am)\s+unable\s+to|"
+    rf"i\s+(?:don{_APOSTROPHE}?t|do\s+not)\s+have\s+(?:any\s+)?(?:information|details|data)|as\s+an\s+ai)\b",
     re.I,
 )
 
