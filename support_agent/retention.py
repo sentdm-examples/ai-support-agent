@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
-from datetime import datetime, timedelta
+from datetime import UTC, datetime, timedelta
 
 from sqlalchemy import delete, select
 
@@ -17,6 +17,7 @@ RATE_COUNTER_DAYS = 2
 RUN_EVERY_SECONDS = 3600
 #: Failure counters use a window start far in the future. Only fixed windows that ended long ago are removed here.
 FIXED_WINDOW_LIMIT_YEAR = 2090
+FAR_FUTURE = datetime(FIXED_WINDOW_LIMIT_YEAR, 1, 1, tzinfo=UTC)
 
 
 @dataclass(frozen=True)
@@ -32,7 +33,6 @@ def prune(db: Database, settings: Settings, now: datetime) -> PruneResult:
 
     When RETENTION_DAYS is set, also delete the timeline events of closed threads older than that. Messages are kept.
     """
-    far_future = now.replace(year=FIXED_WINDOW_LIMIT_YEAR)
     with db.session() as session:
         events = affected(
             session.execute(
@@ -43,7 +43,7 @@ def prune(db: Database, settings: Settings, now: datetime) -> PruneResult:
             session.execute(
                 delete(RateCounter).where(
                     RateCounter.window_start < now - timedelta(days=RATE_COUNTER_DAYS),
-                    RateCounter.window_start < far_future,
+                    RateCounter.window_start < FAR_FUTURE,
                 )
             )
         )
