@@ -579,7 +579,7 @@ def _open_database(settings: Settings) -> Database | None:
         return None
 
 
-def run_orders_import(settings: Settings, file: Path) -> int:
+def run_orders_import(settings: Settings, file: Path, *, dry_run: bool = False) -> int:
     try:
         knowledge = load_knowledge(settings.knowledge_path, max_chars=settings.max_message_chars)
         rows = read_rows(file)
@@ -593,6 +593,9 @@ def run_orders_import(settings: Settings, file: Path) -> int:
         bad = len({problem.row for problem in errors})
         print(f"Nothing was imported. {bad} of {len(rows)} rows have errors.", file=sys.stderr)
         return 1
+    if dry_run:
+        print(f"Dry run: {len(records)} orders are valid. Nothing was written.")
+        return 0
     database = _open_database(settings)
     if database is None:
         return 1
@@ -669,6 +672,7 @@ def build_parser() -> argparse.ArgumentParser:
     orders_commands = orders.add_subparsers(dest="action", required=True)
     orders_import = orders_commands.add_parser("import", help="load orders from a .json or .csv file, all or none")
     orders_import.add_argument("file")
+    orders_import.add_argument("--dry-run", action="store_true", help="check the file without opening the database")
     orders_commands.add_parser("list", help="list the orders, with masked numbers")
     return parser
 
@@ -690,7 +694,9 @@ def main(
     if args.command == "simulate":
         return run_simulate(settings, args)
     if args.command == "orders":
-        return run_orders_import(settings, Path(args.file)) if args.action == "import" else run_orders_list(settings)
+        if args.action == "import":
+            return run_orders_import(settings, Path(args.file), dry_run=args.dry_run)
+        return run_orders_list(settings)
     if admin is None and settings.sent_dm_api_key:
         admin = make_admin(settings)
     if args.command == "doctor":
