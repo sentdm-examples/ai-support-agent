@@ -8,7 +8,7 @@ import { StreamableHTTPServerTransport } from '@modelcontextprotocol/sdk/server/
 import { CallToolRequestSchema, ListToolsRequestSchema } from '@modelcontextprotocol/sdk/types.js';
 
 import { READ_ONLY_TOOLS, ReadOnlySent, RefusedTool, ToolFailed } from '../src/sent-mcp.js';
-import { NoContact, maskPhone, triage } from '../src/triage.js';
+import { InvalidNumber, NoContact, maskPhone, triage } from '../src/triage.js';
 
 const PHONE = '+14155550142';
 const CONTACT_ID = '3f2b8c1e-0000-4000-8000-000000000001';
@@ -131,6 +131,32 @@ describe('triage over the Sent MCP server', () => {
     await assert.rejects(triage(sent, PHONE), NoContact);
     fake.contacts = [{ id: CONTACT_ID, formatE164: PHONE, optOut: true }];
     assert.equal((await triage(sent, PHONE)).optedOut, true);
+  });
+
+  it('does not show another contact whose number ends in the same digits', async () => {
+    fake.contacts = [{ id: 'other-id', formatE164: '+444155550142', optOut: false }];
+    fake.calls.length = 0;
+    await assert.rejects(triage(sent, PHONE), NoContact);
+    assert.deepEqual(fake.calls, ['contacts.list']);
+    fake.contacts = [{ id: 'other-id', formatE164: '+442079460142', optOut: false }];
+    await assert.rejects(triage(sent, PHONE), NoContact);
+    fake.contacts = [{ id: CONTACT_ID, formatE164: PHONE, optOut: false }];
+  });
+
+  it('refuses an input that is not an international number, before any request is made', async () => {
+    fake.calls.length = 0;
+    for (const input of ['abc', '', '4155550142', '+0155550142', '+123456', '+1234567890123456']) {
+      await assert.rejects(triage(sent, input), InvalidNumber);
+    }
+    assert.deepEqual(fake.calls, []);
+  });
+
+  it('finds the contact when the number is written with spaces, dots, dashes or brackets', async () => {
+    for (const input of ['+1 (415) 555-0142', '+1.415.555.0142', ' +1 415 555 0142 ']) {
+      const result = await triage(sent, input);
+      assert.equal(result.contactId, CONTACT_ID);
+      assert.equal(result.phone, '+1******0142');
+    }
   });
 
   it('reports a tool error without echoing more than a short detail', async () => {
