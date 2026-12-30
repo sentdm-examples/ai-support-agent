@@ -22,6 +22,19 @@ An open source example of an AI customer support agent for SMS and WhatsApp: an 
 
 **It is not:** a full helpdesk (no tickets, one shared console password), a retrieval system over a large help center, or a hosted product. For a version without a model, see [two-way-support-bot](https://github.com/sentdm-examples/two-way-support-bot). For signed webhook receivers in Express and Gin, see [webhook-receivers](https://github.com/sentdm-examples/webhook-receivers).
 
+Key Sent integration files:
+
+- [`support_agent/sentclient.py`](support_agent/sentclient.py) is the only code that imports the Sent SDK. It sends text and template messages with `messages.send` under an idempotency key, reads a message status back, and holds the account calls (templates, webhooks, numbers) behind `SENT_SANDBOX` and `x-profile-id`.
+- [`support_agent/webhooks.py`](support_agent/webhooks.py) is `POST /webhooks/sent`. It verifies a delivery, claims its event id once, and routes `message.received`, the message status events and `contact.opt_out` and `contact.opt_in`.
+- [`support_agent/verify.py`](support_agent/verify.py) checks Sent's webhook signature over the raw body with the `whsec_` secret, and builds signed events for the demo and the tests.
+- [`support_agent/windows.py`](support_agent/windows.py) and [`support_agent/outbound.py`](support_agent/outbound.py) are the send rules: the WhatsApp 24 hour window, quiet hours and opt outs as pure functions, and the one path that applies them and the caps before a text leaves.
+- [`support_agent/guard.py`](support_agent/guard.py) checks every model reply in code (copied prompt, unlisted link or number, unconfirmed order number, promised refund) before it is sent.
+- [`support_agent/tools.py`](support_agent/tools.py) holds the two tools the model may call: `lookup_order`, bound to the number of the signed webhook, and `hand_off`.
+- [`support_agent/cli.py`](support_agent/cli.py) runs the Sent setup: `templates`, `webhook register` (with `--inheritable`) and `webhook test`, `number list`, `doctor`, `simulate` and `orders import`.
+- [`mcp-example/src/sent-mcp.ts`](mcp-example/src/sent-mcp.ts) is the read only client for the Sent MCP server. It calls only an allowlist of tools and refuses `messages.send` and every other tool before a request is made.
+
+More detail is in [architecture](docs/architecture.md), [features](docs/features.md), [security](docs/security.md), [going live](docs/going-live.md), [limitations](docs/limitations.md) and the [FAQ](docs/faq.md).
+
 ## Try it in 30 seconds
 
 You need Python 3.12 or newer. No Sent account and no model key.
@@ -115,7 +128,7 @@ The TypeScript client calls only a read only list (`contacts.list`, `contacts.me
 
 ## What was tested
 
-- Checks: `ruff`, `ruff format --check`, `mypy --strict` and the prose check pass, and `pytest` runs 1378 tests with no key on SQLite and on Postgres 17 in CI (2026-12-22).
+- Checks: `ruff`, `ruff format --check`, `mypy --strict` and the prose check pass, and `pytest` runs 1400 tests with no key on SQLite and on Postgres 17 in CI (2026-12-22).
 - Browser tests: 316 Playwright tests drive the console on the offline demo in Chrome at desktop and phone size on every push, including axe accessibility scans and ARIA snapshots of the console pages.
 - Firefox and WebKit run a 5 test smoke subset in CI, and WebKit also runs with an iPhone 13 device profile (15 passed).
 - Live phone runs with one real handset, the real Sent test account and `openai/gpt-4o-mini`: on 2026-12-21, 21 checks passed (a signed webhook, a model answer, the handoff notice, HELP, STOP, START, the country rule and delivery receipts); on 2026-12-22, a WhatsApp text from the handset was answered by the model on WhatsApp, with delivery receipts (26 checks passed, and the app's HTTP status for the webhook delivery was not read).

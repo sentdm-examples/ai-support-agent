@@ -28,11 +28,14 @@ def check():  # type: ignore[no-untyped-def]
         "Ouvert tous les jours de 7h à 16h.",
         "Send the number like HC-1234 and I will check.",
         "Your shipment is due on 2026-12-20.",
+        "It\u2019s open every day, 7am to 4pm.",
+        "We\u2019re open every day, 7am to 4pm.",
     ],
 )
 def test_a_grounded_reply_passes(check, reply: str) -> None:  # type: ignore[no-untyped-def]
     verdict = check(reply, verified=frozenset({"HC-1001"}))
     assert verdict.ok, (reply, verdict.violation)
+    assert verdict.text == reply
 
 
 def test_the_reply_is_cleaned_of_invisible_and_control_characters(check) -> None:  # type: ignore[no-untyped-def]
@@ -69,6 +72,13 @@ def test_the_reply_is_cleaned_of_invisible_and_control_characters(check) -> None
         ("Done, I've cancelled it.", "action_claim"),
         ("Your refund has been issued.", "action_claim"),
         ("I can refund that right now.", "action_claim"),
+        ("I\u2019ve refunded your order.", "action_claim"),
+        ("I\u2019ll refund that for you.", "action_claim"),
+        ("I\u2019ll cancel that for you.", "action_claim"),
+        ("I\u2019m not sure about that.", "hedging"),
+        ("I don\u2019t know.", "hedging"),
+        ("I can\u2019t help with that.", "hedging"),
+        ("I\u2019m unable to help with that.", "hedging"),
     ],
 )
 def test_a_reply_that_breaks_a_check_is_stopped(check, reply: str, violation: str) -> None:  # type: ignore[no-untyped-def]
