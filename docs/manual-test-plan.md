@@ -83,7 +83,7 @@ Nothing leaves your computer. The model is a rule based stand in and the Sent si
 
    Pass: the thread `+4***0123` has a `country_blocked` event in its timeline and no reply.
 
-7. Stop the demo with Ctrl+C. Optional: `cd mcp-example && npm install && npm test`. Pass: 8 tests pass.
+7. Stop the demo with Ctrl+C. Optional: `cd mcp-example && npm install && npm test`. Pass: 11 tests pass.
 
 Fail: copy the last 20 lines of the demo output and the failing command. Where to look: [troubleshooting in going-live](going-live.md#troubleshooting).
 

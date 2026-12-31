@@ -59,7 +59,7 @@ The read only list is: `contacts.list`, `contacts.get`, `contacts.message_summar
 
 ## What was run
 
-- `npm test` in `mcp-example/`: 8 tests pass against a local fake server. They check the bearer header, the three calls, masking, the refusal of tools that can write and error handling.
+- `npm test` in `mcp-example/`: 11 tests pass against a local fake server. They check the bearer header, the three calls, the exact match on the number, masking, the refusal of tools that can write and error handling.
 - On 2026-12-16, `npm run tools` listed the live server's 37 tools with the account's API key, and `npm run triage` read one existing contact of that account (a fictional sample contact). Both are read only. Nothing was sent, created or changed.
 
 ## What was not run

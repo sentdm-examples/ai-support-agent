@@ -27,6 +27,13 @@ export class NoContact extends Error {
   }
 }
 
+export class InvalidNumber extends Error {
+  constructor() {
+    super('Use the number with its country code, for example +14155550142.');
+    this.name = 'InvalidNumber';
+  }
+}
+
 export function maskPhone(phone: string): string {
   if (phone.length <= 6) return '*'.repeat(phone.length);
   return `${phone.slice(0, 2)}${'*'.repeat(phone.length - 6)}${phone.slice(-4)}`;
@@ -45,10 +52,11 @@ function maskDigits(value: string): string {
  * few messages. It makes three read only calls and writes nothing.
  */
 export async function triage(sent: ReadOnlySent, phone: string, limit = 10): Promise<Triage> {
-  const national = phone.replace(/\D/g, '').slice(-10);
-  const found = await sent.call('contacts.list', { search: national, pageSize: 5 });
+  const number = phone.replace(/[\s().-]/g, '');
+  if (!/^\+[1-9]\d{6,14}$/.test(number)) throw new InvalidNumber();
+  const found = await sent.call('contacts.list', { search: number.slice(1).slice(-10), pageSize: 5 });
   const items = Array.isArray(found.items) ? (found.items as Record<string, unknown>[]) : [];
-  const contact = items.find((item) => text(item.formatE164) === phone) ?? items[0];
+  const contact = items.find((item) => text(item.formatE164) === number);
   if (!contact || !text(contact.id)) throw new NoContact();
   const contactId = text(contact.id);
 
@@ -57,7 +65,7 @@ export async function triage(sent: ReadOnlySent, phone: string, limit = 10): Pro
   const rows = Array.isArray(thread.items) ? (thread.items as Record<string, unknown>[]) : [];
 
   return {
-    phone: maskPhone(text(contact.formatE164) || phone),
+    phone: maskPhone(number),
     contactId,
     optedOut: contact.optOut === true,
     messageCount: typeof summary.messageCount === 'number' ? summary.messageCount : 0,
