@@ -13,7 +13,7 @@
     "triage": "npm run build --silent && node dist/src/cli.js triage"
   },
   "dependencies": {
-    "@modelcontextprotocol/sdk": "^1.32.0"
+    "@modelcontextprotocol/sdk": "^1.32.3"
   },
   "devDependencies": {
     "@types/node": "^22.0.0",
