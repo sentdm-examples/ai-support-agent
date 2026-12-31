@@ -155,7 +155,7 @@ The `lookup_order` tool reads the `orders` table. `python scripts/demo.py` fills
 | `customer_name` | Optional, up to 80 characters. `Customer` when empty |
 | `total` | Optional. Dollars, such as `54.00`, with at most two decimal places and no exponent notation. The refund limit uses it |
 
-The import is all or nothing. Every row is checked first, and one bad row prints its row number and the reason and writes nothing. A repeated order number inside the file is an error. Importing a number that already exists updates that order, so a re-import refreshes statuses. Files of up to 5 MB and 10000 rows are read. `python -m support_agent.cli orders list` prints the orders with masked numbers. The import writes to the database named by `DATABASE_URL` or `DATABASE_PATH`, so run it with the same settings as the app. `orders.json` and `orders.csv` are in `.gitignore`. Keep real order files out of git.
+Run `python -m support_agent.cli orders import --dry-run FILE` to check every row without opening the database. The import is all or nothing. Every row is checked first, and one bad row prints its row number and the reason and writes nothing. A repeated order number inside the file is an error. Importing a number that already exists updates that order, so a re-import refreshes statuses. Files of up to 5 MB and 10000 rows are read. `python -m support_agent.cli orders list` prints the orders with masked numbers. The import writes to the database named by `DATABASE_URL` or `DATABASE_PATH`, so run it with the same settings as the app. `orders.json` and `orders.csv` are in `.gitignore`. Keep real order files out of git.
 
 ## Channels and windows
 

@@ -148,6 +148,47 @@ def test_an_import_leaves_orders_that_are_not_in_the_file_alone(
     assert sorted(stored(settings)) == ["HC-3001", "HC-3002"]
 
 
+def test_dry_run_counts_valid_orders_without_writing(
+    settings: Settings, tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    path = write_json(tmp_path, [order("HC-3001"), order("HC-3002")])
+    result = run(settings, "import", "--dry-run", str(path), capsys=capsys)
+    assert result == (0, "Dry run: 2 orders are valid. Nothing was written.\n", "")
+    assert not (tmp_path / "nested").exists()
+    assert stored(settings) == {}
+
+
+def test_dry_run_reports_the_same_row_errors_as_import(
+    settings: Settings, tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    path = write_json(tmp_path, [order(phone="invalid"), order("HC-3002")])
+    result = run(settings, "import", "--dry-run", str(path), capsys=capsys)
+    assert result == run(settings, "import", str(path), capsys=capsys)
+    code, out, err = result
+    assert code == 1
+    assert out == ""
+    assert "row 1: phone is not a valid E.164 number" in err
+    assert "Nothing was imported. 1 of 2 rows have errors." in err
+    assert stored(settings) == {}
+
+
+def test_dry_run_refuses_a_missing_file(settings: Settings, tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
+    result = run(settings, "import", "--dry-run", str(tmp_path / "none.json"), capsys=capsys)
+    assert result == (1, "", "none.json cannot be read.\n")
+
+
+def test_dry_run_does_not_need_a_working_database(
+    settings: Settings, tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    path = write_json(tmp_path, [order()])
+    # A file cannot also be the parent directory of a SQLite database.
+    broken = settings.model_copy(update={"database_url": f"sqlite:///{path / 'support.db'}"})
+    code, out, err = run(broken, "import", "--dry-run", str(path), capsys=capsys)
+    assert code == 0
+    assert "Nothing was written." in out
+    assert err == ""
+
+
 # --- all or nothing --------------------------------------------------------------------------
 
 
